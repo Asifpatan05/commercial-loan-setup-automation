@@ -71,8 +71,9 @@ Bps = Annotated[int, Field(ge=MARGIN_BPS_MIN, le=MARGIN_BPS_MAX)]
 class Covenants(BaseModel):
     model_config = _STRICT
 
-    max_leverage_ratio: Optional[_ratio(LEVERAGE_COVENANT_MIN, LEVERAGE_COVENANT_MAX)] = None
-    min_interest_coverage_ratio: Optional[_ratio(COVERAGE_COVENANT_MIN, COVERAGE_COVENANT_MAX)] = None
+    # Both keys are required; either value may be None (blank), which is not the same as missing.
+    max_leverage_ratio: Optional[_ratio(LEVERAGE_COVENANT_MIN, LEVERAGE_COVENANT_MAX)]
+    min_interest_coverage_ratio: Optional[_ratio(COVERAGE_COVENANT_MIN, COVERAGE_COVENANT_MAX)]
 
     _no_float = field_validator("*", mode="before")(classmethod(lambda cls, v: _reject_float(v)))
 
@@ -90,6 +91,8 @@ class FlatMargin(BaseModel):
     type: Literal["flat"] = "flat"
     bps: Bps
 
+    _no_float = field_validator("bps", mode="before")(classmethod(lambda cls, v: _reject_float(v)))
+
 
 class GridTier(BaseModel):
     """Margin that applies while leverage is below `leverage_threshold`
@@ -99,7 +102,7 @@ class GridTier(BaseModel):
     leverage_threshold: Annotated[Decimal, Field(gt=0, le=GRID_CATCH_ALL, max_digits=5, decimal_places=2)]
     margin_bps: Bps
 
-    _no_float = field_validator("leverage_threshold", mode="before")(classmethod(lambda cls, v: _reject_float(v)))
+    _no_float = field_validator("leverage_threshold", "margin_bps", mode="before")(classmethod(lambda cls, v: _reject_float(v)))
 
 
 class PricingGrid(BaseModel):

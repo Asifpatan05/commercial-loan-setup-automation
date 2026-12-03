@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 58 tests
+pytest                                             # 62 tests
 ```
 
 ### The rules
