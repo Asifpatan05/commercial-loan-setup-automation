@@ -96,9 +96,11 @@ All limits are constants at the top of `loan_rules.py`, so changing one is a one
 `margin_type` says which. A row is one or the other, never both: a flat row with
 a grid filled in (or the reverse) is ambiguous about which rate to bill, so it's rejected.
 
-### Flat: whole basis points, 0–2,000
+### Flat: basis points in half-point steps, 0–2,000
 
-- **Whole bps (int, floats rejected):** basis points are the unit loans are priced in.
+- **Half-bps steps (Decimal, one decimal place, multiple of 0.5; floats rejected):** basis points
+  are the unit loans are priced in, and margins quoted in eighths of a percent land on half
+  points: AGR-2026-012 in the new agreements is 1.875% = 187.5 bps.
   The six flat rows are 175–450 bps (AGR-2026-036 to AGR-2026-028).
 - **0–2,000:** 0 allows a loan priced at the base rate. 2,000 bps (20%) is a sanity
   bound well above the 450 bps maximum in the data.
@@ -157,9 +159,8 @@ again (`validate_assignment=True`).
 
 ## Open question
 
-AGR-2026-021 (112 / 137 / 162 / 187) and AGR-2026-040 (137 / 162 / 187) have grid
-margins that aren't multiples of 25. These are what you get when 1.125%, 1.375% and so on
-are written as whole bps with the half-point dropped. The rule requires whole bps, and
-the hand-checked file records these values as written, so they load. It's worth
-confirming against the agreements whether the true margins are 112.5, 137.5 and so on.
-If they are, `margin_bps` needs to allow one decimal place.
+AGR-2026-021 (112 / 137 / 162 / 187) and AGR-2026-040 (137 / 162 / 187) in the answer key have
+grid margins that aren't multiples of 25. They look like 112.5, 137.5 and so on with the half
+dropped. Margins now accept half basis points, so the corrected values would load; the answer
+key still needs confirming against the agreements. See also `docs/stage2_notes.md`: the answer
+key doesn't match the 40 new agreements at all.

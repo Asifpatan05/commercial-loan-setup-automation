@@ -21,7 +21,7 @@ pytest                                             # 77 tests
 | `maturity_date` | date | written `YYYY-MM-DD` only; a real calendar date; 2000-01-01 to 2060-12-31 |
 | `covenants.max_leverage_ratio` | Decimal or blank | 0.50x–10.00x, 2 decimal places. Debt/EBITDA must stay **at or below** it |
 | `covenants.min_interest_coverage_ratio` | Decimal or blank | 1.00x–20.00x, 2 decimal places. EBITDA/interest must stay **at or above** it |
-| `margin` (flat) | whole bps | 0–2,000 |
+| `margin` (flat) | bps, half-point steps | 0–2,000 (187.5 allowed) |
 | `margin` (grid) | the full grid | 2–10 tiers; thresholds rise strictly; margin never falls as leverage rises; last tier is the 99.00 catch-all; not all tiers the same margin; no real tier above the leverage covenant |
 
 Every model also rejects unknown fields and missing fields, and re-checks a value if it's edited after loading.
