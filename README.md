@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 98 tests
+pytest                                             # 108 tests
 ```
 
 ### The rules
@@ -95,3 +95,15 @@ and `reports/mismatches_<label>.csv`.
 - If under half the borrower names match, the key is treated as describing other loans and nothing is auto-accepted.
 - The margin is scored as `margin_flat` (flat loans) and `margin_grid` (grid loans, the whole grid). Blank "not applicable"
   cells never count as matches. **Pricing grids are always reviewed**; see `docs/stage3_notes.md`.
+
+## Review queue
+
+```bash
+python review_queue.py                                   # today: no matching key, all 240 cells reviewed
+python review_queue.py --accuracy reports/accuracy_<label>.csv --key data/<answer_key>.csv
+```
+
+Writes `out/review_queue.csv`: one line per agreement and field (40 x 6 = 240), with the decision,
+the step that stopped it, the reason, the extracted and key values, and the agreement quotes a
+reviewer needs. Steps 1–3 (real problems) are listed first. The rule is in `docs/stage3_notes.md`;
+the prompt is in `prompts/review_queue.md`.
