@@ -1,0 +1,54 @@
+{
+  "id": "gen-1796294041-3DfbUasDeUwS5z0lx1tO",
+  "object": "chat.completion",
+  "created": 1796294041,
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "provider": "Nvidia",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"borrower\": {\"value\": \"Ellery Grove Foods, Inc.\", \"quote\": \"Ellery Grove Foods, Inc.\"},\n  \"commitment_amount\": {\"value\": \"275000000\", \"quote\": \"$275,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-08-11\", \"quote\": \"August 11, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"3.50\", \"ratio_name\": \"Maximum Consolidated Leverage Ratio\", \"quote\": \"3.50:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"3.00\", \"ratio_name\": \"Minimum Consolidated Interest Coverage Ratio\", \"quote\": \"3.00:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"187.5\", \"quote\": \"1.875% per annum for SOFR Loans\"}\n}",
+        "refusal": null,
+        "reasoning": "We need to parse the given text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Ellery Grove Foods, Inc. So borrower name is \"Ellery Grove Foods, Inc.\" Keep punctuation. No trailing description.\n\nAggregate Revolving Commitments means $275,000,000. So commitment_amount = 275000000 (no commas). Quote: \"$275,000,000\". Must copy exactly including punctuation and quotes. The quote includes the dollar sign and commas. So quote: \"$275,000,000\". Ensure exact.\n\nClosing date? Not given. There's \"Revolving Maturity Date\" means August 11, 2031. That's maturity date. So maturity_date = \"2031-08-11\". Need to see if there is a closing date. Not given. So closing_date = null. Quote: null.\n\nNow max leverage ratio: \"Maximum Consolidated Leverage Ratio: 3.50:1.00.\" So ratio name: \"Maximum Consolidated Leverage Ratio\". Value: \"3.50\". Quote: \"3.50:1.00\". Must copy exactly. The text: \"Maximum Consolidated Leverage Ratio: 3.50:1.00.\" So quote: \"3.50:1.00\". Ensure colon and numbers.\n\nMin interest coverage ratio: \"Minimum Consolidated Interest Coverage Ratio: 3.00:1.00\". Ratio name: \"Minimum Consolidated Interest Coverage Ratio\". Value: \"3.00\". Quote: \"3.00:1.00\". Ensure exact.\n\nMargin: \"Applicable Margin\" means 1.875% per annum for SOFR Loans and 0.875% per annum for Base Rate Loans. We need margin for SOFR / Term SOFR loans. So use 1.875% => convert to basis points: 1.875% = 187.5 bps. Type flat (since single rate). Quote: \"1.875% per annum for SOFR Loans\". But need exact contiguous copy of the words that the value comes from. The value is 1.875% per annum for SOFR Loans. The exact phrase in text: \"1.875% per annum for SOFR Loans\". Let's verify: The text says: \"Applicable Margin\" means 1.875% per annum for SOFR Loans and 0.875% per annum for Base Rate Loans. So the phrase is \"1.875% per annum for SOFR Loans\". Include the percent sign and spaces exactly. So quote: \"1.875% per annum for SOFR Loans\". Ensure no extra spaces. The phrase includes a space after percent? It is \"1.875% per annum for SOFR Loans\". That's correct.\n\nNow check if any amendment later modifies margin or grid. Not present. So quote_2 null.\n\nNow format JSON.\n\nFields:\n\nborrower: {\"value\": \"Ellery Grove Foods, Inc.\", \"quote\": \"Ellery Grove Foods, Inc.\"} Wait need to copy exactly the words from definition. The definition includes quotes: \"Borrower\" means Ellery Grove Foods, Inc. So the exact words are Ellery Grove Foods, Inc. (including the comma). The quote should be exactly that string, without surrounding quotes. So quote: \"Ellery Grove Foods, Inc.\".\n\nCommitment amount: value \"275000000\", quote \"$275,000,000\".\n\nClosing date: null, quote null.\n\nMaturity date: \"2031-08-11\", quote \"August 11, 2031\". Need exact copy including punctuation. The text: \"August 11, 2031\". That's the phrase. Ensure same spacing and comma. So quote: \"August 11, 2031\". Ensure no extra spaces.\n\nMax leverage ratio: value \"3.50\", ratio_name \"Maximum Consolidated Leverage Ratio\", quote \"3.50:1.00\".\n\nMin interest coverage ratio: value \"3.00\", ratio_name \"Minimum Consolidated Interest Coverage Ratio\", quote \"3.00:1.00\".\n\nMargin: type \"flat\", bps \"187.5\", quote \"1.875% per annum for SOFR Loans\". No quote_2.\n\nCheck if any other nuance: The maturity date may be \"Revolving Maturity Date\". That's the final maturity date. So we set maturity_date accordingly.\n\nNow ensure JSON format exactly as required: keys in order? Not specified but we follow given shape.\n\nThus final JSON:\n\n{\n  \"borrower\": {\"value\": \"Ellery Grove Foods, Inc.\", \"quote\": \"Ellery Grove Foods, Inc.\"},\n  \"commitment_amount\": {\"value\": \"275000000\", \"quote\": \"$275,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-08-11\", \"quote\": \"August 11, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"3.50\", \"ratio_name\": \"Maximum Consolidated Leverage Ratio\", \"quote\": \"3.50:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"3.00\", \"ratio_name\": \"Minimum Consolidated Interest Coverage Ratio\", \"quote\": \"3.00:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"187.5\", \"quote\": \"1.875% per annum for SOFR Loans\"}\n}\n\nCheck for any extra spaces or missing punctuation. Ensure quotes are double quotes. Ensure no trailing commas. Ensure null not string.\n\nAll good.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to parse the given text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Ellery Grove Foods, Inc. So borrower name is \"Ellery Grove Foods, Inc.\" Keep punctuation. No trailing description.\n\nAggregate Revolving Commitments means $275,000,000. So commitment_amount = 275000000 (no commas). Quote: \"$275,000,000\". Must copy exactly including punctuation and quotes. The quote includes the dollar sign and commas. So quote: \"$275,000,000\". Ensure exact.\n\nClosing date? Not given. There's \"Revolving Maturity Date\" means August 11, 2031. That's maturity date. So maturity_date = \"2031-08-11\". Need to see if there is a closing date. Not given. So closing_date = null. Quote: null.\n\nNow max leverage ratio: \"Maximum Consolidated Leverage Ratio: 3.50:1.00.\" So ratio name: \"Maximum Consolidated Leverage Ratio\". Value: \"3.50\". Quote: \"3.50:1.00\". Must copy exactly. The text: \"Maximum Consolidated Leverage Ratio: 3.50:1.00.\" So quote: \"3.50:1.00\". Ensure colon and numbers.\n\nMin interest coverage ratio: \"Minimum Consolidated Interest Coverage Ratio: 3.00:1.00\". Ratio name: \"Minimum Consolidated Interest Coverage Ratio\". Value: \"3.00\". Quote: \"3.00:1.00\". Ensure exact.\n\nMargin: \"Applicable Margin\" means 1.875% per annum for SOFR Loans and 0.875% per annum for Base Rate Loans. We need margin for SOFR / Term SOFR loans. So use 1.875% => convert to basis points: 1.875% = 187.5 bps. Type flat (since single rate). Quote: \"1.875% per annum for SOFR Loans\". But need exact contiguous copy of the words that the value comes from. The value is 1.875% per annum for SOFR Loans. The exact phrase in text: \"1.875% per annum for SOFR Loans\". Let's verify: The text says: \"Applicable Margin\" means 1.875% per annum for SOFR Loans and 0.875% per annum for Base Rate Loans. So the phrase is \"1.875% per annum for SOFR Loans\". Include the percent sign and spaces exactly. So quote: \"1.875% per annum for SOFR Loans\". Ensure no extra spaces. The phrase includes a space after percent? It is \"1.875% per annum for SOFR Loans\". That's correct.\n\nNow check if any amendment later modifies margin or grid. Not present. So quote_2 null.\n\nNow format JSON.\n\nFields:\n\nborrower: {\"value\": \"Ellery Grove Foods, Inc.\", \"quote\": \"Ellery Grove Foods, Inc.\"} Wait need to copy exactly the words from definition. The definition includes quotes: \"Borrower\" means Ellery Grove Foods, Inc. So the exact words are Ellery Grove Foods, Inc. (including the comma). The quote should be exactly that string, without surrounding quotes. So quote: \"Ellery Grove Foods, Inc.\".\n\nCommitment amount: value \"275000000\", quote \"$275,000,000\".\n\nClosing date: null, quote null.\n\nMaturity date: \"2031-08-11\", quote \"August 11, 2031\". Need exact copy including punctuation. The text: \"August 11, 2031\". That's the phrase. Ensure same spacing and comma. So quote: \"August 11, 2031\". Ensure no extra spaces.\n\nMax leverage ratio: value \"3.50\", ratio_name \"Maximum Consolidated Leverage Ratio\", quote \"3.50:1.00\".\n\nMin interest coverage ratio: value \"3.00\", ratio_name \"Minimum Consolidated Interest Coverage Ratio\", quote \"3.00:1.00\".\n\nMargin: type \"flat\", bps \"187.5\", quote \"1.875% per annum for SOFR Loans\". No quote_2.\n\nCheck if any other nuance: The maturity date may be \"Revolving Maturity Date\". That's the final maturity date. So we set maturity_date accordingly.\n\nNow ensure JSON format exactly as required: keys in order? Not specified but we follow given shape.\n\nThus final JSON:\n\n{\n  \"borrower\": {\"value\": \"Ellery Grove Foods, Inc.\", \"quote\": \"Ellery Grove Foods, Inc.\"},\n  \"commitment_amount\": {\"value\": \"275000000\", \"quote\": \"$275,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-08-11\", \"quote\": \"August 11, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"3.50\", \"ratio_name\": \"Maximum Consolidated Leverage Ratio\", \"quote\": \"3.50:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"3.00\", \"ratio_name\": \"Minimum Consolidated Interest Coverage Ratio\", \"quote\": \"3.00:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"187.5\", \"quote\": \"1.875% per annum for SOFR Loans\"}\n}\n\nCheck for any extra spaces or missing punctuation. Ensure quotes are double quotes. Ensure no trailing commas. Ensure null not string.\n\nAll good.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1127,
+    "completion_tokens": 1598,
+    "total_tokens": 2725,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1350,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

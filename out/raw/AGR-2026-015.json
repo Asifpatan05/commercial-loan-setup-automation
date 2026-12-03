@@ -1,0 +1,54 @@
+{
+  "id": "gen-1796294134-rle0dDzpcWgPmG5Lzujk",
+  "object": "chat.completion",
+  "created": 1796294134,
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "provider": "Nvidia",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"borrower\": {\"value\": \"Larkspur Veterinary Group, LLC\", \"quote\": \"Larkspur Veterinary Group, LLC\"},\n  \"commitment_amount\": {\"value\": \"120000000\", \"quote\": \"$120,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-08-20\", \"quote\": \"August 20, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"5.00\", \"ratio_name\": \"Total Leverage Ratio\", \"quote\": \"5.00:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"2.25\", \"ratio_name\": \"Interest Coverage Ratio\", \"quote\": \"2.25:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"275\", \"quote\": \"275 basis points per annum\"}\n}",
+        "refusal": null,
+        "reasoning": "We need to parse the given text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Larkspur Veterinary Group, LLC. So borrower name: \"Larkspur Veterinary Group, LLC\". Keep punctuation. No trailing description.\n\n\"Delayed Draw Commitments\" means $120,000,000, available until the date twelve months after the Closing Date. So commitment_amount: total commitment or principal amount. It says $120,000,000. So value \"120000000\". Quote: exact contiguous copy of the words that the value comes from. The phrase \"$120,000,000\". Must copy exactly including punctuation. So quote: \"$120,000,000\". Ensure it's contiguous.\n\nClosing_date: Not given directly. It says \"available until the date twelve months after the Closing Date.\" So we need closing_date. Not given. So null.\n\nMaturity_date: \"Delayed Draw Maturity Date\" means August 20, 2031. So maturity_date: \"2031-08-20\". Quote: \"August 20, 2031\". Must copy exactly.\n\nmax_leverage_ratio: \"Total Leverage Ratio not to exceed 5.00:1.00\". So ratio name: \"Total Leverage Ratio\". Value: \"5.00\". Quote: \"5.00:1.00\". Must be exact contiguous copy. The phrase \"5.00:1.00\". Ensure includes colon.\n\nmin_interest_coverage_ratio: \"Interest Coverage Ratio not less than 2.25:1.00\". Ratio name: \"Interest Coverage Ratio\". Value: \"2.25\". Quote: \"2.25:1.00\".\n\nMargin: \"Applicable Margin\" means 275 basis points per annum. So margin type flat, bps \"275\". Quote: \"275 basis points per annum\". Must copy exactly. Let's see exact phrase: \"275 basis points per annum\". The text: \"Applicable Margin\" means 275 basis points per annum.\" So the exact phrase is \"275 basis points per annum\". Include that.\n\nCheck if any amendment later? No.\n\nThus JSON.\n\nCheck borrower: \"Larkspur Veterinary Group, LLC\". Ensure punctuation. The text: \"Larkspur Veterinary Group, LLC.\" Actually there is a period after LLC? The snippet: \"Larkspur Veterinary Group, LLC.\" Let's read: Section 1.01. \"Borrower\" means Larkspur Veterinary Group, LLC. So after LLC there is a period. The name includes the period? The name itself is \"Larkspur Veterinary Group, LLC\". The period is punctuation after the name, not part of name. The rule: Keep the name's own punctuation (e.g. \"Inc.\", \"L.P.\"). So we need to include the period if it's part of the name. In \"LLC.\" the period is after the abbreviation, but the name includes \"LLC\". Usually \"LLC\" includes no period, but the text includes a period after it. The name itself likely \"Larkspur Veterinary Group, LLC\". The period is sentence punctuation, not part of name. The rule says keep name's own punctuation, e.g., \"Inc.\" includes period. So if the name includes \"LLC.\" then we keep the period. But is the period part of the name? The phrase \"Larkspur Veterinary Group, LLC.\" includes a period after LLC, but that could be sentence termination. The name itself is \"Larkspur Veterinary Group, LLC\". I'd assume the name does not include the period. The rule: \"Drop trailing descriptions such as \", a Texas corporation\". So we drop description, but keep name punctuation. The name includes a comma after Group, and \"LLC\". No period inside name. So we should output \"Larkspur Veterinary Group, LLC\". No trailing period.\n\nThus borrower quote: \"Larkspur Veterinary Group, LLC\". Ensure exact copy: includes comma and space. The text: \"Larkspur Veterinary Group, LLC\". Yes.\n\nNow produce JSON.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to parse the given text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Larkspur Veterinary Group, LLC. So borrower name: \"Larkspur Veterinary Group, LLC\". Keep punctuation. No trailing description.\n\n\"Delayed Draw Commitments\" means $120,000,000, available until the date twelve months after the Closing Date. So commitment_amount: total commitment or principal amount. It says $120,000,000. So value \"120000000\". Quote: exact contiguous copy of the words that the value comes from. The phrase \"$120,000,000\". Must copy exactly including punctuation. So quote: \"$120,000,000\". Ensure it's contiguous.\n\nClosing_date: Not given directly. It says \"available until the date twelve months after the Closing Date.\" So we need closing_date. Not given. So null.\n\nMaturity_date: \"Delayed Draw Maturity Date\" means August 20, 2031. So maturity_date: \"2031-08-20\". Quote: \"August 20, 2031\". Must copy exactly.\n\nmax_leverage_ratio: \"Total Leverage Ratio not to exceed 5.00:1.00\". So ratio name: \"Total Leverage Ratio\". Value: \"5.00\". Quote: \"5.00:1.00\". Must be exact contiguous copy. The phrase \"5.00:1.00\". Ensure includes colon.\n\nmin_interest_coverage_ratio: \"Interest Coverage Ratio not less than 2.25:1.00\". Ratio name: \"Interest Coverage Ratio\". Value: \"2.25\". Quote: \"2.25:1.00\".\n\nMargin: \"Applicable Margin\" means 275 basis points per annum. So margin type flat, bps \"275\". Quote: \"275 basis points per annum\". Must copy exactly. Let's see exact phrase: \"275 basis points per annum\". The text: \"Applicable Margin\" means 275 basis points per annum.\" So the exact phrase is \"275 basis points per annum\". Include that.\n\nCheck if any amendment later? No.\n\nThus JSON.\n\nCheck borrower: \"Larkspur Veterinary Group, LLC\". Ensure punctuation. The text: \"Larkspur Veterinary Group, LLC.\" Actually there is a period after LLC? The snippet: \"Larkspur Veterinary Group, LLC.\" Let's read: Section 1.01. \"Borrower\" means Larkspur Veterinary Group, LLC. So after LLC there is a period. The name includes the period? The name itself is \"Larkspur Veterinary Group, LLC\". The period is punctuation after the name, not part of name. The rule: Keep the name's own punctuation (e.g. \"Inc.\", \"L.P.\"). So we need to include the period if it's part of the name. In \"LLC.\" the period is after the abbreviation, but the name includes \"LLC\". Usually \"LLC\" includes no period, but the text includes a period after it. The name itself likely \"Larkspur Veterinary Group, LLC\". The period is sentence punctuation, not part of name. The rule says keep name's own punctuation, e.g., \"Inc.\" includes period. So if the name includes \"LLC.\" then we keep the period. But is the period part of the name? The phrase \"Larkspur Veterinary Group, LLC.\" includes a period after LLC, but that could be sentence termination. The name itself is \"Larkspur Veterinary Group, LLC\". I'd assume the name does not include the period. The rule: \"Drop trailing descriptions such as \", a Texas corporation\". So we drop description, but keep name punctuation. The name includes a comma after Group, and \"LLC\". No period inside name. So we should output \"Larkspur Veterinary Group, LLC\". No trailing period.\n\nThus borrower quote: \"Larkspur Veterinary Group, LLC\". Ensure exact copy: includes comma and space. The text: \"Larkspur Veterinary Group, LLC\". Yes.\n\nNow produce JSON.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1104,
+    "completion_tokens": 1172,
+    "total_tokens": 2276,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 934,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

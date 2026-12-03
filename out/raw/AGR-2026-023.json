@@ -1,0 +1,54 @@
+{
+  "id": "gen-1796294766-HR6pgHq4xhG56l888dXm",
+  "object": "chat.completion",
+  "created": 1796294766,
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "provider": "Nvidia",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"borrower\": {\"value\": \"Halverson Agricultural Equipment Co.\", \"quote\": \"Halverson Agricultural Equipment Co.\"},\n  \"commitment_amount\": {\"value\": \"125000000\", \"quote\": \"$125,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-09-17\", \"quote\": \"September 17, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"3.25\", \"ratio_name\": \"Leverage Ratio\", \"quote\": \"3.25:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"3.50\", \"ratio_name\": \"Interest Coverage Ratio\", \"quote\": \"3.50:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"150\", \"quote\": \"150 basis points per annum\"}\n}",
+        "refusal": null,
+        "reasoning": "We need to parse the provided text.\n\nWe have:\n\nSection 1.01: \"Borrower\" means Halverson Agricultural Equipment Co., an Iowa corporation.\n\nSo borrower name: \"Halverson Agricultural Equipment Co.\" (including punctuation). No trailing description. So quote: \"Halverson Agricultural Equipment Co.\"\n\nCommitment amount: \"Revolving Commitments\" means $125,000,000. So value: \"125000000\". Quote: \"$125,000,000\". Must copy exactly including punctuation and quotes. The quote includes the $ and commas. So \"quote\": \"$125,000,000\". Ensure exact.\n\nClosing date: Not given. Maturity Date: September 17, 2031. So maturity_date: \"2031-09-17\". Quote: \"September 17, 2031\". Must copy exactly.\n\nNow covenant ratios:\n\nLeverage Ratio shall not exceed 3.25:1.00. So max leverage ratio: value \"3.25\". ratio_name: \"Leverage Ratio\". Quote: \"3.25:1.00\". Must copy exactly.\n\nInterest Coverage Ratio shall not be less than 3.50:1.00. So min interest coverage ratio: value \"3.50\". ratio_name: \"Interest Coverage Ratio\". Quote: \"3.50:1.00\".\n\nMargin: \"Applicable Margin\" means 150 basis points per annum for Term SOFR Loans. So margin type flat, bps \"150\". Quote: \"150 basis points per annum\". But need exact contiguous copy of words. The phrase is \"150 basis points per annum\". Let's see the exact text: \"150 basis points per annum\". In the context: \"Applicable Margin\" means 150 basis points per annum for Term SOFR Loans. So the exact phrase is \"150 basis points per annum\". Include that exactly. So quote: \"150 basis points per annum\". Ensure no extra spaces.\n\nCheck if any other margin info: none.\n\nThus produce JSON object with fields.\n\nCheck rules: borrower: keep punctuation. The name includes a comma after \"Co.\"? Actually \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name includes \"Co.,\" with a comma after Co. The phrase is \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name part is \"Halverson Agricultural Equipment Co.\" The comma after Co. is part of the sentence, not part of name. The name itself likely does not include the comma. The instruction: \"Drop trailing descriptions such as \", a Texas corporation\". So we need to drop the description after the name. The name is \"Halverson Agricultural Equipment Co.\" So quote: \"Halverson Agricultural Equipment Co.\" Ensure exact punctuation: there is a period after Co.? In the text: \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name includes a period after Co? Actually \"Co.\" includes a period. Then a comma. So the name includes \"Co.\" (with period). The comma is after the name, not part of name. So we should quote \"Halverson Agricultural Equipment Co.\" (including the period). No trailing comma. So quote: \"Halverson Agricultural Equipment Co.\"\n\nCheck if there is any other punctuation like \"Co.,\" includes a comma after the period. The name itself ends with \"Co.\" (period). So we keep that.\n\nNow ensure JSON format: keys must be exactly as given. For margin, type \"flat\", bps \"150\". Quote as described.\n\nNow produce final answer.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to parse the provided text.\n\nWe have:\n\nSection 1.01: \"Borrower\" means Halverson Agricultural Equipment Co., an Iowa corporation.\n\nSo borrower name: \"Halverson Agricultural Equipment Co.\" (including punctuation). No trailing description. So quote: \"Halverson Agricultural Equipment Co.\"\n\nCommitment amount: \"Revolving Commitments\" means $125,000,000. So value: \"125000000\". Quote: \"$125,000,000\". Must copy exactly including punctuation and quotes. The quote includes the $ and commas. So \"quote\": \"$125,000,000\". Ensure exact.\n\nClosing date: Not given. Maturity Date: September 17, 2031. So maturity_date: \"2031-09-17\". Quote: \"September 17, 2031\". Must copy exactly.\n\nNow covenant ratios:\n\nLeverage Ratio shall not exceed 3.25:1.00. So max leverage ratio: value \"3.25\". ratio_name: \"Leverage Ratio\". Quote: \"3.25:1.00\". Must copy exactly.\n\nInterest Coverage Ratio shall not be less than 3.50:1.00. So min interest coverage ratio: value \"3.50\". ratio_name: \"Interest Coverage Ratio\". Quote: \"3.50:1.00\".\n\nMargin: \"Applicable Margin\" means 150 basis points per annum for Term SOFR Loans. So margin type flat, bps \"150\". Quote: \"150 basis points per annum\". But need exact contiguous copy of words. The phrase is \"150 basis points per annum\". Let's see the exact text: \"150 basis points per annum\". In the context: \"Applicable Margin\" means 150 basis points per annum for Term SOFR Loans. So the exact phrase is \"150 basis points per annum\". Include that exactly. So quote: \"150 basis points per annum\". Ensure no extra spaces.\n\nCheck if any other margin info: none.\n\nThus produce JSON object with fields.\n\nCheck rules: borrower: keep punctuation. The name includes a comma after \"Co.\"? Actually \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name includes \"Co.,\" with a comma after Co. The phrase is \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name part is \"Halverson Agricultural Equipment Co.\" The comma after Co. is part of the sentence, not part of name. The name itself likely does not include the comma. The instruction: \"Drop trailing descriptions such as \", a Texas corporation\". So we need to drop the description after the name. The name is \"Halverson Agricultural Equipment Co.\" So quote: \"Halverson Agricultural Equipment Co.\" Ensure exact punctuation: there is a period after Co.? In the text: \"Halverson Agricultural Equipment Co., an Iowa corporation.\" The name includes a period after Co? Actually \"Co.\" includes a period. Then a comma. So the name includes \"Co.\" (with period). The comma is after the name, not part of name. So we should quote \"Halverson Agricultural Equipment Co.\" (including the period). No trailing comma. So quote: \"Halverson Agricultural Equipment Co.\"\n\nCheck if there is any other punctuation like \"Co.,\" includes a comma after the period. The name itself ends with \"Co.\" (period). So we keep that.\n\nNow ensure JSON format: keys must be exactly as given. For margin, type \"flat\", bps \"150\". Quote as described.\n\nNow produce final answer.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1109,
+    "completion_tokens": 1052,
+    "total_tokens": 2161,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 817,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

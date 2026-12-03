@@ -1,0 +1,54 @@
+{
+  "id": "gen-1796295027-bK0Twe70qEHf5AlJrimZ",
+  "object": "chat.completion",
+  "created": 1796295027,
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "provider": "Nvidia",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"borrower\": {\"value\": \"Ridgeline Telecom Towers, Inc.\", \"quote\": \"Ridgeline Telecom Towers, Inc.\"},\n  \"commitment_amount\": {\"value\": \"350000000\", \"quote\": \"$350,000,000\"},\n  \"closing_date\": {\"value\": null, \"quote\": null},\n  \"maturity_date\": {\"value\": \"2031-10-13\", \"quote\": \"October 13, 2031\"},\n  \"max_leverage_ratio\": {\"value\": \"4.25\", \"ratio_name\": \"Consolidated Leverage Ratio\", \"quote\": \"4.25:1.00\"},\n  \"min_interest_coverage_ratio\": {\"value\": \"2.50\", \"ratio_name\": \"Consolidated Interest Coverage Ratio\", \"quote\": \"2.50:1.00\"},\n  \"margin\": {\"type\": \"flat\", \"bps\": \"200\", \"quote\": \"200 basis points per annum\"}\n}",
+        "refusal": null,
+        "reasoning": "We need to parse the provided text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Ridgeline Telecom Towers, Inc. So borrower name is \"Ridgeline Telecom Towers, Inc.\" Keep punctuation. No trailing description.\n\ncommitment_amount: \"Term A Loan\" means the term loan in an aggregate principal amount of $350,000,000. So amount is 350000000. No commas, no $.\n\nclosing_date: Not given explicitly. There's \"made on the Closing Date.\" But no date. So closing_date = null.\n\nmaturity_date: \"Term A Maturity Date\" means October 13, 2031. So date is 2031-10-13.\n\nmax_leverage_ratio: \"Consolidated Leverage Ratio shall not exceed 4.25:1.00\". So ratio is 4.25. Ratio name: \"Consolidated Leverage Ratio\". Quote: exact phrase \"4.25:1.00\". Must copy exactly including colon and spaces? The phrase is \"4.25:1.00\". The text: \"Consolidated Leverage Ratio shall not exceed 4.25:1.00\". So the exact contiguous copy of the words that the value comes from: \"4.25:1.00\". That's fine.\n\nmin_interest_coverage_ratio: \"Consolidated Interest Coverage Ratio shall not be less than 2.50:1.00\". So ratio is 2.50. Ratio name: \"Consolidated Interest Coverage Ratio\". Quote: \"2.50:1.00\".\n\nmargin: \"Applicable Margin\" means 200 basis points per annum. So margin type flat, bps 200. Quote: \"200 basis points per annum\". Need exact contiguous copy. The phrase is \"200 basis points per annum\". Check punctuation: In text: \"Applicable Margin\" means 200 basis points per annum. So the exact phrase is \"200 basis points per annum\". Include that.\n\nNow ensure JSON shape.\n\nFields:\n\nborrower: {\"value\": \"Ridgeline Telecom Towers, Inc.\", \"quote\": \"Ridgeline Telecom Towers, Inc.\"} Wait need quote exactly as in text. The text: \"Borrower\" means Ridgeline Telecom Towers, Inc. So the exact phrase includes the name after \"means\". The name is \"Ridgeline Telecom Towers, Inc.\" So quote should be exactly that string, including punctuation. The text: \"Ridgeline Telecom Towers, Inc.\" So quote = \"Ridgeline Telecom Towers, Inc.\"\n\ncommitment_amount: value \"350000000\", quote \"350,000,000\"? Wait need exact contiguous copy of the words in the agreement that the value comes from. The amount is written as \"$350,000,000\". The exact phrase includes \"$350,000,000\". But we need to copy character for character, including punctuation and quote marks. The phrase is \"$350,000,000\". So quote = \"$350,000,000\". However the value must be plain number without $ or commas: \"350000000\". So quote is \"$350,000,000\". Good.\n\nclosing_date: null, quote null.\n\nmaturity_date: value \"2031-10-13\", quote \"October 13, 2031\". Need exact phrase. The text: \"October 13, 2031\". So quote = \"October 13, 2031\". Ensure date format YYYY-MM-DD.\n\nmax_leverage_ratio: value \"4.25\", ratio_name \"Consolidated Leverage Ratio\", quote \"4.25:1.00\". Check exact phrase: \"4.25:1.00\". Yes.\n\nmin_interest_coverage_ratio: value \"2.50\", ratio_name \"Consolidated Interest Coverage Ratio\", quote \"2.50:1.00\".\n\nmargin: type \"flat\", bps \"200\", quote \"200 basis points per annum\". Ensure bps as string \"200\". Quote exactly \"200 basis points per annum\". No extra punctuation.\n\nNow produce JSON object with those fields. Ensure ordering as specified.\n\nCheck if any other nuance: The borrower name includes a comma after \"Towers\". The text: \"Ridgeline Telecom Towers, Inc.\" So keep that.\n\nNow output JSON.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to parse the provided text.\n\nWe have:\n\nSection 1.01. \"Borrower\" means Ridgeline Telecom Towers, Inc. So borrower name is \"Ridgeline Telecom Towers, Inc.\" Keep punctuation. No trailing description.\n\ncommitment_amount: \"Term A Loan\" means the term loan in an aggregate principal amount of $350,000,000. So amount is 350000000. No commas, no $.\n\nclosing_date: Not given explicitly. There's \"made on the Closing Date.\" But no date. So closing_date = null.\n\nmaturity_date: \"Term A Maturity Date\" means October 13, 2031. So date is 2031-10-13.\n\nmax_leverage_ratio: \"Consolidated Leverage Ratio shall not exceed 4.25:1.00\". So ratio is 4.25. Ratio name: \"Consolidated Leverage Ratio\". Quote: exact phrase \"4.25:1.00\". Must copy exactly including colon and spaces? The phrase is \"4.25:1.00\". The text: \"Consolidated Leverage Ratio shall not exceed 4.25:1.00\". So the exact contiguous copy of the words that the value comes from: \"4.25:1.00\". That's fine.\n\nmin_interest_coverage_ratio: \"Consolidated Interest Coverage Ratio shall not be less than 2.50:1.00\". So ratio is 2.50. Ratio name: \"Consolidated Interest Coverage Ratio\". Quote: \"2.50:1.00\".\n\nmargin: \"Applicable Margin\" means 200 basis points per annum. So margin type flat, bps 200. Quote: \"200 basis points per annum\". Need exact contiguous copy. The phrase is \"200 basis points per annum\". Check punctuation: In text: \"Applicable Margin\" means 200 basis points per annum. So the exact phrase is \"200 basis points per annum\". Include that.\n\nNow ensure JSON shape.\n\nFields:\n\nborrower: {\"value\": \"Ridgeline Telecom Towers, Inc.\", \"quote\": \"Ridgeline Telecom Towers, Inc.\"} Wait need quote exactly as in text. The text: \"Borrower\" means Ridgeline Telecom Towers, Inc. So the exact phrase includes the name after \"means\". The name is \"Ridgeline Telecom Towers, Inc.\" So quote should be exactly that string, including punctuation. The text: \"Ridgeline Telecom Towers, Inc.\" So quote = \"Ridgeline Telecom Towers, Inc.\"\n\ncommitment_amount: value \"350000000\", quote \"350,000,000\"? Wait need exact contiguous copy of the words in the agreement that the value comes from. The amount is written as \"$350,000,000\". The exact phrase includes \"$350,000,000\". But we need to copy character for character, including punctuation and quote marks. The phrase is \"$350,000,000\". So quote = \"$350,000,000\". However the value must be plain number without $ or commas: \"350000000\". So quote is \"$350,000,000\". Good.\n\nclosing_date: null, quote null.\n\nmaturity_date: value \"2031-10-13\", quote \"October 13, 2031\". Need exact phrase. The text: \"October 13, 2031\". So quote = \"October 13, 2031\". Ensure date format YYYY-MM-DD.\n\nmax_leverage_ratio: value \"4.25\", ratio_name \"Consolidated Leverage Ratio\", quote \"4.25:1.00\". Check exact phrase: \"4.25:1.00\". Yes.\n\nmin_interest_coverage_ratio: value \"2.50\", ratio_name \"Consolidated Interest Coverage Ratio\", quote \"2.50:1.00\".\n\nmargin: type \"flat\", bps \"200\", quote \"200 basis points per annum\". Ensure bps as string \"200\". Quote exactly \"200 basis points per annum\". No extra punctuation.\n\nNow produce JSON object with those fields. Ensure ordering as specified.\n\nCheck if any other nuance: The borrower name includes a comma after \"Towers\". The text: \"Ridgeline Telecom Towers, Inc.\" So keep that.\n\nNow output JSON.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1111,
+    "completion_tokens": 1289,
+    "total_tokens": 2400,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1045,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
