@@ -48,3 +48,4 @@ Both covenants may be blank: that is a covenant-lite loan (AGR-2026-009 and AGR-
 - `load_loans.py`: loads the CSV, reports every problem by line, exits 1 if any row fails
 - `data/hand_checked_loans.csv`: the 20 hand-checked agreements
 - `tests/`: all 20 loans load and match the answer key; every rule has a test that breaks it
+- `prompts/loan_field_rules.md`: the prompt used to write the loan field rules
