@@ -118,3 +118,59 @@ whenever leverage is between the wrong and the right threshold.
   that sample won't be reached, so flat margins also go to review until the key has more flat loans.
 - The grid review is light: the row already carries the exact grid quote (and any amendment
   in `margin_quote_2`), so a reviewer compares tiers to the quote without opening the agreement.
+
+## All 40 agreements: one rule, keyed or not
+
+The real answer key will cover the 20 agreements flagged `has_answer_key = true`. The other 20 have
+no hand-checked values, so nothing about them can be scored directly. They still need a decision,
+field by field.
+
+| Group | Agreements |
+|---|---|
+| Keyed (20) | 001 003 004 006 007 010 012 013 016 017 019 022 024 025 027 030 033 037 038 040 |
+| Not keyed (20) | 002 005 008 009 011 014 015 018 020 021 023 026 028 029 031 032 034 035 036 039 |
+
+### The keyed 20 are a fair sample of the other 20
+
+| | Keyed | Not keyed |
+|---|---|---|
+| Revolver / Term A / Term B / Delayed draw | 8 / 6 / 4 / 2 | 10 / 4 / 4 / 2 |
+| Grid / flat margin | 13 / 6 (+1 failed row) | 13 / 7 |
+| Rows flagged by the extraction checks | 5 | 5 |
+
+Same facility mix, same margin mix, same flag rate. So a field's score on the keyed 20 is a fair
+estimate of how it does on the other 20, and the same field-level decision applies to all 40.
+If a later key or batch breaks this balance (for example, all grids keyed), the scores no longer
+carry over and every field goes to review until it's rescored.
+
+### The rule, for every agreement and every field
+
+Each of the 40 agreements has 6 fields (borrower, commitment, maturity, max leverage, min coverage,
+margin), 240 cells in all. A cell is **auto-accepted only if every check below passes**. Otherwise
+it goes to the review queue, with the first reason that stopped it.
+
+1. **Row-level stop → review the whole row.** The row failed the loan rules or had no usable reply
+   (`rule failed`, `model reply unreadable`, `not run yet`, `model call failed`), or the agreement
+   contains an amendment (`agreement contains an amendment`), because an amendment can change any field.
+2. **Pricing grid → review the margin.** Grids are always reviewed (see above).
+3. **A review reason names the field → review that field.** For example `maturity_date: computed as
+   Closing Date + 5 years`, `borrower: title says …`, `min_interest_coverage_ratio: none found`,
+   `margin: … quote not found`, and `agreement gives SOFR and Base Rate margins` (margin).
+4. **The field didn't earn auto-accept → review.** Only fields at precision ≥ 95% on ≥ 19 scored rows
+   against the **official** key pass. The stage 1 key and any provisional key never pass.
+5. **Keyed agreements only: the value must match the key.** For the 20 keyed agreements, a value that
+   differs from the hand-checked key goes to review, even in a field that earned auto-accept. The
+   key is a person's answer; a disagreement is always worth a look.
+6. Otherwise, **auto-accept**.
+
+The not-keyed 20 go through steps 1–4 and 6 exactly like the keyed 20. The only difference is step 5:
+there's no key to compare against, so they rely on the field's score from the keyed 20 plus their own
+extraction checks. They never get a looser rule, and no field's decision is ever based on them.
+
+### What this means today
+
+- No field has earned auto-accept yet (no matching key), so **all 240 cells are in review** for now.
+  The queue still records the specific reason for each cell, so reviewers can start with the real
+  problems (016, 026, 029, the amendment) rather than the routine ones.
+- When the official key arrives, rerun `score.py`. Fields that pass move out of review for all 40
+  agreements at once, except cells stopped by steps 1–3 and, for keyed agreements, step 5.
