@@ -52,8 +52,8 @@ class CsvRow(BaseModel):
     @field_validator("flat_margin_bps")
     @classmethod
     def _whole_bps(cls, v):
-        if v is not None and not re.fullmatch(r"\d+", v):
-            raise ValueError("flat_margin_bps must be a whole number of basis points")
+        if v is not None and not re.fullmatch(r"\d+(\.\d)?", v):
+            raise ValueError("flat_margin_bps must be basis points with at most one decimal place, e.g. 187.5")
         return v
 
     @model_validator(mode="after")
@@ -72,7 +72,7 @@ class CsvRow(BaseModel):
 
     def to_loan(self) -> Loan:
         if self.margin_type == "flat":
-            margin = {"type": "flat", "bps": int(self.flat_margin_bps)}
+            margin = {"type": "flat", "bps": self.flat_margin_bps}
         else:
             try:
                 # parse_float=str keeps 1.50 exactly as written

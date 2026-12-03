@@ -116,6 +116,8 @@ BAD = [
     # 5a. flat margin
     (("margin",), {"type": "flat", "bps": -10}, "greater than or equal"),
     (("margin",), {"type": "flat", "bps": 2001}, "less than or equal"),
+    (("margin",), {"type": "flat", "bps": "187.25"}, "1 decimal place"),
+    (("margin",), {"type": "flat", "bps": "187.3"}, "multiple of 0.5"),
     (("margin",), {"type": "flat", "bps": 225.5}, "float"),
     (("margin",), {"type": "flat", "bps": 225.0}, "float"),
     (("margin",), {"type": "floating", "bps": 225}, "expected tags"),
@@ -189,7 +191,7 @@ CSV_GOOD = {
     ({"margin_type": "Flat"}, "'flat' or 'grid'"),
     ({"flat_margin_bps": ""}, "flat_margin_bps is blank"),
     ({"pricing_grid": '[{"leverage_threshold": 2.0, "margin_bps": 150}]'}, "also filled in"),
-    ({"flat_margin_bps": "225.5"}, "whole number"),
+    ({"flat_margin_bps": "225.25"}, "at most one decimal place"),
     ({"margin_type": "grid", "flat_margin_bps": ""}, "pricing_grid is blank"),
 ])
 def test_csv_row_rejects(change, msg):
@@ -236,3 +238,10 @@ def test_loader_exits_1_when_a_row_fails(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "0 loaded, 1 rejected" in out and "line 2 AGR-2026-004" in out
     assert main(["load_loans.py", str(DATA)]) == 0
+
+
+def test_half_basis_points_allowed():
+    loan = Loan.model_validate(with_(("margin",), {"type": "flat", "bps": "187.5"}))
+    assert loan.margin.bps == Decimal("187.5")
+    grid = Loan.model_validate(with_(("margin",), tiers(("1.50", "112.5"), ("99.00", "137.5")))).margin
+    assert grid.margin_for(Decimal("1.00")) == Decimal("112.5")

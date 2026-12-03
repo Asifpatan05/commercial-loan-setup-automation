@@ -62,7 +62,9 @@ def _reject_float(v):
     return v
 
 
-Bps = Annotated[int, Field(ge=MARGIN_BPS_MIN, le=MARGIN_BPS_MAX)]
+# Half basis points are allowed: 1.875% is 187.5 bps (AGR-2026-012 in the new agreements).
+MARGIN_BPS_STEP = Decimal("0.5")
+Bps = Annotated[Decimal, Field(ge=MARGIN_BPS_MIN, le=MARGIN_BPS_MAX, decimal_places=1, multiple_of=MARGIN_BPS_STEP)]
 
 
 # ---------------------------------------------------------------------------
@@ -135,7 +137,7 @@ class PricingGrid(BaseModel):
             raise ValueError("every tier has the same margin; use a flat margin instead")
         return self
 
-    def margin_for(self, leverage: Decimal) -> int:
+    def margin_for(self, leverage: Decimal) -> Decimal:
         """Margin in bps at a given leverage."""
         for tier in self.tiers:
             if leverage < tier.leverage_threshold:
