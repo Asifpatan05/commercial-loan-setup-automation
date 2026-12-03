@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 77 tests
+pytest                                             # 79 tests
 ```
 
 ### The rules
@@ -52,13 +52,13 @@ Both covenants may be blank: that is a covenant-lite loan (AGR-2026-009 and AGR-
 
 ## Extracting loan rows from agreements
 
-`extract.py` sends each agreement in `data/new_agreements_jul_nov_2026.csv` to a free model on
-OpenRouter and writes `out/loan_rows.csv`: one row per agreement, in the same columns as the
+`extract.py` sends each agreement in `data/new_agreements_jul_nov_2026.csv` to one fixed free model on
+OpenRouter (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`) and writes `out/loan_rows.csv`: one row per agreement, in the same columns as the
 answer key, plus the exact words each value came from and a review flag.
 
 ```bash
 # needs the OPENROUTER_API_KEY Codespaces secret (never commit the key)
-python extract.py                       # all 40 agreements
+python extract.py                       # all 40 agreements, with Nemotron (free)
 python extract.py --only AGR-2026-019   # just one
 ```
 

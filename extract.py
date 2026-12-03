@@ -7,15 +7,19 @@ and flags anything a person should look at.
 Usage (in the Codespace, with the OPENROUTER_API_KEY secret set):
     python extract.py                         # all agreements
     python extract.py --only AGR-2026-019     # one agreement
-    python extract.py --model qwen/qwen3-next-80b-a3b-instruct:free
+    python extract.py --model some/other-model:free   # try a different model
 
 Outputs:
     out/raw/<agreement_id>.json   the model's raw answer (saved as it arrives)
     out/loan_rows.csv             one row per agreement, with quotes and review flags
 
-Answers already in out/raw/ are reused, so a rerun after a rate-limit stop
-only calls the model for agreements that are still missing. Delete a raw file
-(or pass --refresh) to ask again.
+The model is fixed (not the openrouter/free router), so runs are repeatable.
+Answers already in out/raw/ are reused only if that same model gave them, so
+a rerun after a rate-limit stop only calls the model for agreements that are
+still missing. Pass --refresh to ask again anyway.
+
+The API key is read only from the OPENROUTER_API_KEY environment variable
+(a Codespaces secret). It is never written to code or files.
 """
 
 from __future__ import annotations
@@ -42,7 +46,8 @@ AGREEMENTS = ROOT / "data" / "new_agreements_jul_nov_2026.csv"
 PROMPT = ROOT / "prompts" / "extraction_system_prompt.md"
 OUT = ROOT / "out"
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
+# One fixed free model so every run is repeatable. Override with --model or OPENROUTER_MODEL.
+DEFAULT_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free")
 PAUSE_SECONDS = 4  # free models allow about 20 requests a minute
 
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
@@ -60,6 +65,12 @@ ROW_COLUMNS = [
 
 class RateLimited(Exception):
     pass
+
+
+def same_model(answered: str, wanted: str) -> bool:
+    """True if a saved answer came from the model we're asking for now."""
+    base = lambda m: m.split(":")[0].strip().lower()
+    return base(answered) == base(wanted)
 
 
 # ---------------------------------------------------------------------------
@@ -333,8 +344,9 @@ def main(argv=None) -> int:
     for a in agreements:
         path = raw_dir / f"{a['agreement_id']}.json"
         raw, err = None, None
-        if path.exists() and not args.refresh:
-            raw = json.loads(path.read_text(encoding="utf-8"))
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        if saved is not None and not args.refresh and same_model(saved.get("model", ""), args.model):
+            raw = saved
         elif stopped:
             err = "not run yet: " + stopped
         elif not key:
@@ -360,7 +372,8 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(rows)
     clean = sum(r["needs_review"] == "false" for r in rows)
-    print(f"\n{len(rows)} rows written to {out_csv.relative_to(ROOT)}: "
+    shown = out_csv.relative_to(ROOT) if out_csv.is_relative_to(ROOT) else out_csv
+    print(f"\n{len(rows)} rows written to {shown}: "
           f"{clean} clean, {len(rows) - clean} need review")
     for r in rows:
         if r["needs_review"] == "true":

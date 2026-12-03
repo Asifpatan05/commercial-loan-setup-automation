@@ -144,3 +144,37 @@ def test_fenced_json_is_accepted():
 
 def test_every_agreement_has_a_unique_id():
     assert len(AGREEMENTS) == 40
+
+
+def test_saved_answers_reused_only_from_the_same_model(tmp_path, monkeypatch):
+    import extract
+    from extract import same_model
+    assert same_model("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+                      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free")
+    assert not same_model("liquid/lfm-3-1.7b:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free")
+
+    monkeypatch.setattr(extract, "OUT", tmp_path)
+    monkeypatch.setattr(extract, "PAUSE_SECONDS", 0)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    (raw_dir / "AGR-2026-002.json").write_text(json.dumps(reply(ANS_002, model="liquid/lfm-3-1.7b:free")))
+    calls = []
+
+    def fake_call(text, model, key):
+        calls.append(model)
+        return reply(ANS_002, model=model)
+
+    monkeypatch.setattr(extract, "call_model", fake_call)
+    extract.main(["--only", "AGR-2026-002", "--model", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"])
+    assert calls == ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]   # other model's answer replaced
+    extract.main(["--only", "AGR-2026-002", "--model", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"])
+    assert len(calls) == 1                                                 # same model's answer reused
+    rows = list(csv.DictReader((tmp_path / "loan_rows.csv").open()))
+    assert rows[0]["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+
+
+def test_key_never_appears_in_code_or_files():
+    root = Path(__file__).resolve().parent.parent
+    for f in list(root.glob("*.py")) + list(root.glob("prompts/*.md")):
+        assert "sk-or-" not in f.read_text(encoding="utf-8"), f
