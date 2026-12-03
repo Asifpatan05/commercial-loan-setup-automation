@@ -8,8 +8,10 @@ The key must use the answer-key columns (agreement_id, borrower_name,
 commitment_amount, maturity_date, margin_type, flat_margin_bps, pricing_grid,
 max_leverage_ratio, min_interest_coverage_ratio). Only rows in the key are scored.
 
-Each field is scored on its own. The margin is ONE field: margin_type first,
-then only the column that type uses (the other column is "not applicable").
+Each field is scored on its own. The margin is split by the key's margin_type:
+margin_flat on flat loans, margin_grid on grid loans (the whole grid, every tier).
+The row's margin_type must match too; the other column is "not applicable".
+Pricing grids are always sent to review, whatever their score.
 
 Each keyed row gets one of three outcomes per field:
     correct    the row has a value and it matches the key
@@ -39,7 +41,12 @@ MIN_SCORED = 19                 # with a 20-row key: at most 1 miss, and at most
 KEY_SANITY_MIN = Decimal("0.5")  # below this share of matching borrowers, the key is likely for other loans
 
 FIELDS = ["borrower_name", "commitment_amount", "maturity_date",
-          "max_leverage_ratio", "min_interest_coverage_ratio", "margin"]
+          "max_leverage_ratio", "min_interest_coverage_ratio", "margin_flat", "margin_grid"]
+# A pricing grid is scored as a whole (every threshold and every tier), on the loans the key
+# says are grids. One wrong tier makes the bill wrong whenever leverage enters that tier, often
+# months later, so grids never skip review on a sample score. See docs/stage3_notes.md.
+ALWAYS_REVIEW = {"margin_grid": "pricing grids are always reviewed"}
+MARGIN_SPLIT = {"margin_flat": "flat", "margin_grid": "grid"}
 LOAN_COLUMNS = ["borrower_name", "commitment_amount", "maturity_date", "margin_type"]
 
 
@@ -86,7 +93,7 @@ def field_value(r: dict, field: str):
         return norm_borrower(r.get(field))
     if field == "maturity_date":
         return (r.get(field) or "").strip()
-    if field == "margin":
+    if field in MARGIN_SPLIT:
         return margin_value(r)
     return _dec(r.get(field))
 
@@ -123,7 +130,9 @@ def score(key_rows: list[dict], loan_rows: list[dict]):
     results, mismatches = [], []
     for field in FIELDS:
         c = w = na = 0
-        for k in keyed:
+        scope = [k for k in keyed if field not in MARGIN_SPLIT
+                 or (k.get("margin_type") or "").strip() == MARGIN_SPLIT[field]]
+        for k in scope:
             r = rows[k["agreement_id"]]
             if row_failed(r):
                 na += 1
@@ -134,19 +143,20 @@ def score(key_rows: list[dict], loan_rows: list[dict]):
                 c += 1
             else:
                 w += 1
-                note = "half-bps gap: check the agreement" if field == "margin" and half_bps_gap(kv, rv) else ""
+                note = ("half-bps gap: check the agreement"
+                        if field in MARGIN_SPLIT and half_bps_gap(kv, rv) else "")
                 mismatches.append(_mm(k, r, field, "wrong", note))
         answered = c + w
         precision = Decimal(c) / answered if answered else None
-        coverage = Decimal(answered) / len(keyed) if keyed else None
-        results.append({"field": field, "keyed": len(keyed), "answered": answered, "correct": c,
+        coverage = Decimal(answered) / len(scope) if scope else None
+        results.append({"field": field, "keyed": len(scope), "answered": answered, "correct": c,
                         "wrong": w, "no_answer": na, "precision": precision, "coverage": coverage})
     return results, mismatches, sanity, missing_ids
 
 
 def _mm(k, r, field, outcome, note):
     def show(row):
-        if field == "margin":
+        if field in MARGIN_SPLIT:
             t = row.get("margin_type", "")
             return f"{t}: " + (row.get("flat_margin_bps", "") if t == "flat" else row.get("pricing_grid", ""))
         return row.get(field, "")
@@ -156,6 +166,8 @@ def _mm(k, r, field, outcome, note):
 
 
 def decide(res: dict, key_trusted: bool, official: bool) -> str:
+    if res.get("field") in ALWAYS_REVIEW:
+        return f"review ({ALWAYS_REVIEW[res['field']]})"
     if not official:
         return "review (provisional key: not used for auto-accept)"
     if not key_trusted:

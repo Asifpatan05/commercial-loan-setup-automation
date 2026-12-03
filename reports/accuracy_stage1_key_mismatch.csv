@@ -4,4 +4,5 @@ commitment_amount,20,20,0,20,0,0.0%,100.0%,review (key doesn't match these loans
 maturity_date,20,20,0,20,0,0.0%,100.0%,review (key doesn't match these loans)
 max_leverage_ratio,20,20,2,18,0,10.0%,100.0%,review (key doesn't match these loans)
 min_interest_coverage_ratio,20,20,1,19,0,5.0%,100.0%,review (key doesn't match these loans)
-margin,20,20,0,20,0,0.0%,100.0%,review (key doesn't match these loans)
+margin_flat,6,6,0,6,0,0.0%,100.0%,review (key doesn't match these loans)
+margin_grid,14,14,0,14,0,0.0%,100.0%,review (pricing grids are always reviewed)

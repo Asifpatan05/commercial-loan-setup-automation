@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 97 tests
+pytest                                             # 98 tests
 ```
 
 ### The rules
@@ -93,3 +93,5 @@ and `reports/mismatches_<label>.csv`.
 - The margin is scored as one field (type, then the column that type uses); blank "not applicable" cells never count as matches.
 - Formats don't count as errors: numbers are compared as numbers, grids as parsed tiers, borrower names without case or `.,`.
 - If under half the borrower names match, the key is treated as describing other loans and nothing is auto-accepted.
+- The margin is scored as `margin_flat` (flat loans) and `margin_grid` (grid loans, the whole grid). Blank "not applicable"
+  cells never count as matches. **Pricing grids are always reviewed**; see `docs/stage3_notes.md`.

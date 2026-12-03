@@ -47,7 +47,10 @@ def by_field(results):
 def test_format_differences_are_not_errors():
     res, mm, sanity, missing = run_score(key_from_rows(CLEAN_GRID + CLEAN_FLAT), loan_rows())
     assert sanity == 1 and missing == []
-    assert all(r["wrong"] == 0 and r["correct"] == 5 for r in res), mm
+    res = by_field(res)
+    for f in ["borrower_name", "commitment_amount", "maturity_date", "max_leverage_ratio", "min_interest_coverage_ratio"]:
+        assert res[f]["correct"] == 5 and res[f]["wrong"] == 0, mm
+    assert (res["margin_grid"]["correct"], res["margin_flat"]["correct"]) == (3, 2)
 
 
 def test_blank_margin_cells_are_not_matches():
@@ -56,7 +59,8 @@ def test_blank_margin_cells_are_not_matches():
     key[0]["flat_margin_bps"] = "150"
     key[0]["pricing_grid"] = ""
     res = by_field(run_score(key, loan_rows())[0])
-    assert res["margin"]["wrong"] == 1 and res["margin"]["correct"] == 0
+    assert res["margin_flat"]["wrong"] == 1 and res["margin_flat"]["correct"] == 0
+    assert res["margin_grid"]["keyed"] == 0
 
 
 def test_failed_row_is_no_answer_not_wrong():
@@ -78,7 +82,7 @@ def test_half_bps_gap_is_noted():
     key = key_from_rows(["AGR-2026-012"])          # row: flat 187.5
     key[0]["flat_margin_bps"] = "187"
     _, mm, _, _ = run_score(key, loan_rows())
-    m = [x for x in mm if x["field"] == "margin"][0]
+    m = [x for x in mm if x["field"] == "margin_flat"][0]
     assert m["outcome"] == "wrong" and "half-bps" in m["note"]
 
 
@@ -119,3 +123,14 @@ def test_cli_writes_reports(tmp_path, monkeypatch, capsys):
     assert score.main(["--key", str(k), "--rows", str(ROWS), "--provisional"]) == 0
     assert (tmp_path / "reports" / "accuracy_k.csv").exists()
     assert "provisional key" in capsys.readouterr().out
+
+
+def test_one_wrong_tier_makes_the_whole_grid_wrong_and_grids_always_review():
+    key = key_from_rows(["AGR-2026-019"])
+    tiers = json.loads(key[0]["pricing_grid"])
+    tiers[-1]["margin_bps"] = 175.0                    # the pre-amendment top tier
+    key[0]["pricing_grid"] = json.dumps(tiers)
+    res = by_field(run_score(key, loan_rows())[0])
+    assert res["margin_grid"]["wrong"] == 1
+    perfect = {"field": "margin_grid", "answered": 20, "precision": Decimal(1)}
+    assert decide(perfect, True, True) == "review (pricing grids are always reviewed)"

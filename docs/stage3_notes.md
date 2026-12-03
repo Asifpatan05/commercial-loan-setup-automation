@@ -65,3 +65,54 @@ Other format rules for scoring:
 - Compare amounts and ratios as numbers (750000000 = 750000000.00; 3.5 = 3.50).
 - Normalize borrower punctuation and case before comparing (Inc vs Inc.).
 - With 20 rows, one miss costs 5 points: 95% means at most 1 miss per field.
+
+## Pricing grid margins: not on the 95% bar. Always reviewed
+
+**Answer: no.** A pricing grid shouldn't skip review on the same 95% bar as the other fields.
+Flat margins keep the 95% bar; grids always go to a person.
+
+### What one wrong tier does to the bill
+
+The 26 extracted grids have 3–5 tiers (88 tier values in all), and the steps between tiers are
+25 bps (20 grids), 20 bps (3) or 15 bps (3). The bill only ever uses one tier at a time:
+whichever tier the borrower's leverage falls in that quarter.
+
+If one tier is off by one step, interest on that loan is wrong by commitment × step per year,
+for as long as leverage sits in that tier (if fully drawn; a revolver bills on what's drawn):
+
+| | Loan | Commitment | Step | Wrong by, per year |
+|---|---|---|---|---|
+| smallest | AGR-2026-027 | $90M | 25 bps | $225,000 |
+| median | AGR-2026-040 | $325M | 25 bps | $812,500 |
+| largest | AGR-2026-004 | $750M | 25 bps | $1,875,000 |
+
+Example: missing the AGR-2026-019 amendment (top tier 175 bps instead of 200) undercharges
+$550M × 25 bps = **$1.375M a year** once leverage reaches 3.00x.
+
+A wrong threshold does the same damage: the borrower gets billed at the neighbouring tier
+whenever leverage is between the wrong and the right threshold.
+
+### Why the 95% bar doesn't fit grids
+
+1. **The error is latent.** A wrong tier sits unused until leverage moves into it, often after
+   months or years, during exactly the period when credit is getting worse. Nothing on the
+   first bills would show it. A wrong flat rate is visible on the first bill.
+2. **One field holds many values.** A 4-tier grid is 4 thresholds and 4 margins that must
+   all be right. "95% of grids exactly right" still allows a wrong tier on 1 loan in 20, each
+   worth up to about $1.9M a year here.
+3. **The sample can't prove it.** The key has 14 grids (the stage 1 key) and will have
+   roughly 13 if Priya's matches the extraction's split. That's below the 19-row minimum,
+   and even 13/13 right can't show a 95% rate reliably.
+4. **The hardest traps are grid traps.** The amendment (019), "thereafter" tiers (010) and
+   threshold wording ("at least … but less than") all land here.
+
+### Policy (in `score.py`)
+
+- The margin is scored separately: `margin_flat` on loans the key says are flat, and
+  `margin_grid` on loans the key says are grids. A grid is correct only if every threshold
+  and every tier matches.
+- `margin_grid` is always sent to review, whatever its score; the score is still reported.
+- `margin_flat` uses the normal bar (precision ≥ 95% on ≥ 19 scored rows). With a 20-row key,
+  that sample won't be reached, so flat margins also go to review until the key has more flat loans.
+- The grid review is light: the row already carries the exact grid quote (and any amendment
+  in `margin_quote_2`), so a reviewer compares tiers to the quote without opening the agreement.
