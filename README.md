@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 83 tests
+pytest                                             # 97 tests
 ```
 
 ### The rules
@@ -75,3 +75,21 @@ arrive, so a rerun after hitting the free-model limit (50 requests a day) only a
 - `prompts/extraction_system_prompt.md`: the instructions sent to the model
 - `prompts/extraction_script.md`: the prompt used to write the extraction script
 - `docs/stage2_notes.md`: how the 40 agreements differ, the traps, and the answer-key mismatch
+
+## Scoring fields against an answer key
+
+```bash
+python score.py --key data/<answer_key>.csv                  # official key: decides auto-accept
+python score.py --key data/<provisional>.csv --provisional   # stand-in: scores only, never auto-accepts
+```
+
+Scores each field of `out/loan_rows.csv` on the rows in the key and writes `reports/accuracy_<label>.csv`
+and `reports/mismatches_<label>.csv`.
+
+- **precision** = correct / answered: how often a value the pipeline gives is right. **This decides auto-accept:**
+  a field skips review at **95% or higher on at least 19 scored rows**.
+- **coverage** = answered / keyed: how often the pipeline gives a value at all. Rows with no answer already
+  go to review, so coverage affects workload, not safety.
+- The margin is scored as one field (type, then the column that type uses); blank "not applicable" cells never count as matches.
+- Formats don't count as errors: numbers are compared as numbers, grids as parsed tiers, borrower names without case or `.,`.
+- If under half the borrower names match, the key is treated as describing other loans and nothing is auto-accepted.
