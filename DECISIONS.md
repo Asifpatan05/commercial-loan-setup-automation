@@ -144,8 +144,10 @@ again (`validate_assignment=True`).
 
 - **Columns must match exactly, in order:** a renamed or reordered column would
   otherwise put values in the wrong field without any error.
-- **`agreement_id` is `AGR-2026-###` and unique:** all 20 ids follow this pattern. A
-  duplicate id would make one row overwrite another.
+- **`agreement_id` is `AGR-YYYY-###` and unique:** any 4-digit year is allowed, so new
+  agreements load in future years (`AGR-2027-001`). A 2-digit year (`AGR-26-004`) is
+  rejected. All 20 ids in the data are `AGR-2026-###`. A duplicate id would make one
+  row overwrite another.
 - **No floats:** cells are read as strings and the grid JSON with `parse_float=str`,
   so `1.50` stays `1.50`.
 - **Every problem is reported with its line number, and the loader exits 1 if any row

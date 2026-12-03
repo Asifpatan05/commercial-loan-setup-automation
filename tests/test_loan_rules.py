@@ -185,7 +185,7 @@ CSV_GOOD = {
 
 @pytest.mark.parametrize("change,msg", [
     ({"agreement_id": "2026-004"}, "pattern"),
-    ({"agreement_id": "AGR-2025-004"}, "pattern"),
+    ({"agreement_id": "AGR-26-004"}, "pattern"),
     ({"margin_type": "Flat"}, "'flat' or 'grid'"),
     ({"flat_margin_bps": ""}, "flat_margin_bps is blank"),
     ({"pricing_grid": '[{"leverage_threshold": 2.0, "margin_bps": 150}]'}, "also filled in"),
@@ -195,6 +195,11 @@ CSV_GOOD = {
 def test_csv_row_rejects(change, msg):
     with pytest.raises(ValidationError, match=msg):
         CsvRow.model_validate({**CSV_GOOD, **change})
+
+
+def test_csv_future_year_id_accepted():
+    row = CsvRow.model_validate({**CSV_GOOD, "agreement_id": "AGR-2027-001"})
+    assert row.agreement_id == "AGR-2027-001"
 
 
 def test_csv_bad_grid_json_rejected():

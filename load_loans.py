@@ -32,7 +32,7 @@ class CsvRow(BaseModel):
     """One CSV row exactly as written. Blank cells become None."""
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    agreement_id: Annotated[str, Field(pattern=r"^AGR-2026-[0-9]{3}$")]
+    agreement_id: Annotated[str, Field(pattern=r"^AGR-\d{4}-\d{3}$")]
     borrower_name: str
     commitment_amount: str
     maturity_date: str
