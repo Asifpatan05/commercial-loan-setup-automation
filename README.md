@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 63 tests
+pytest                                             # 77 tests
 ```
 
 ### The rules
@@ -49,3 +49,29 @@ Both covenants may be blank: that is a covenant-lite loan (AGR-2026-009 and AGR-
 - `data/hand_checked_loans.csv`: the 20 hand-checked agreements
 - `tests/`: all 20 loans load and match the answer key; every rule has a test that breaks it
 - `prompts/loan_field_rules.md`: the prompt used to write the loan field rules
+
+## Extracting loan rows from agreements
+
+`extract.py` sends each agreement in `data/new_agreements_jul_nov_2026.csv` to a free model on
+OpenRouter and writes `out/loan_rows.csv`: one row per agreement, in the same columns as the
+answer key, plus the exact words each value came from and a review flag.
+
+```bash
+# needs the OPENROUTER_API_KEY Codespaces secret (never commit the key)
+python extract.py                       # all 40 agreements
+python extract.py --only AGR-2026-019   # just one
+```
+
+Every answer is checked before it becomes a row:
+
+- each quote must be the agreement's exact words, and each value must match its own quote
+- "Nth anniversary of the Closing Date" maturities are calculated by the script, not trusted from the model
+- the row must pass the loan rules in `loan_rules.py`
+- amendments, SOFR/Base Rate splits and title/definition name mismatches are always flagged
+
+Any problem sets `needs_review = true` with the reasons. Answers are saved in `out/raw/` as they
+arrive, so a rerun after hitting the free-model limit (50 requests a day) only asks for what's missing.
+
+- `prompts/extraction_system_prompt.md`: the instructions sent to the model
+- `prompts/extraction_script.md`: the prompt used to write the extraction script
+- `docs/stage2_notes.md`: how the 40 agreements differ, the traps, and the answer-key mismatch
