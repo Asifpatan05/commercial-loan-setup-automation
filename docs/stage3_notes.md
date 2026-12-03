@@ -83,8 +83,10 @@ for as long as leverage sits in that tier (if fully drawn; a revolver bills on w
 | | Loan | Commitment | Step | Wrong by, per year |
 |---|---|---|---|---|
 | smallest | AGR-2026-027 | $90M | 25 bps | $225,000 |
-| median | AGR-2026-040 | $325M | 25 bps | $812,500 |
+| typical | AGR-2026-040 | $325M | 25 bps | $812,500 |
 | largest | AGR-2026-004 | $750M | 25 bps | $1,875,000 |
+
+Across all 26 grids the median is $750,000 a year and the average about $841,000.
 
 Example: missing the AGR-2026-019 amendment (top tier 175 bps instead of 200) undercharges
 $550M × 25 bps = **$1.375M a year** once leverage reaches 3.00x.
