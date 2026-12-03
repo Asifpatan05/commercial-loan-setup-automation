@@ -207,3 +207,23 @@ def test_csv_duplicate_id_rejected(tmp_path):
     loans, problems = load_csv(bad)
     assert len(loans) == 20
     assert problems and "duplicate" in problems[0][2]
+
+
+def test_csv_wrong_header_rejected(tmp_path):
+    lines = DATA.read_text(encoding="utf-8").splitlines()
+    bad = tmp_path / "header.csv"
+    bad.write_text("\n".join([lines[0].replace("borrower_name", "borrower")] + lines[1:]) + "\n",
+                   encoding="utf-8")
+    with pytest.raises(SystemExit, match="expected"):
+        load_csv(bad)
+
+
+def test_loader_exits_1_when_a_row_fails(tmp_path, capsys):
+    from load_loans import main
+    lines = DATA.read_text(encoding="utf-8").splitlines()
+    bad = tmp_path / "bad.csv"
+    bad.write_text("\n".join([lines[0], lines[2].replace("125000000", "0")]) + "\n", encoding="utf-8")
+    assert main(["load_loans.py", str(bad)]) == 1
+    out = capsys.readouterr().out
+    assert "0 loaded, 1 rejected" in out and "line 2 AGR-2026-004" in out
+    assert main(["load_loans.py", str(DATA)]) == 0
