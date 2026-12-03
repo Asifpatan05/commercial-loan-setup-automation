@@ -1,2 +1,50 @@
 # commercial-loan-setup-automation
 Automate commercial loan setup by extracting key terms from credit agreements, validating loan fields, and flagging discrepancies for human review. Improve data accuracy, reduce manual entry, prevent billing errors, and streamline loan servicing operations.
+
+
+## Loan field rules
+
+Pydantic rules for the five loan fields. Every rule rejects a value that breaks it, so a new loan row is either correct on day one or doesn't load.
+
+```bash
+pip install -r requirements.txt
+python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
+pytest                                             # 56 tests
+```
+
+### The rules
+
+| Field | Type | Rules |
+|---|---|---|
+| `borrower` | text | 2–200 characters; at least one letter; no tabs/newlines; no double spaces |
+| `commitment_amount` | Decimal | 1,000,000 to 25,000,000,000; at most 2 decimal places; never a float |
+| `maturity_date` | date | written `YYYY-MM-DD` only; a real calendar date; 2000-01-01 to 2060-12-31 |
+| `covenants.max_leverage_ratio` | Decimal or blank | 0.50x–10.00x, 2 decimal places. Debt/EBITDA must stay **at or below** it |
+| `covenants.min_interest_coverage_ratio` | Decimal or blank | 1.00x–20.00x, 2 decimal places. EBITDA/interest must stay **at or above** it |
+| `margin` (flat) | whole bps | 0–2,000 |
+| `margin` (grid) | the full grid | 2–10 tiers; thresholds rise strictly; margin never falls as leverage rises; last tier is the 99.00 catch-all; not all tiers the same margin; no real tier above the leverage covenant |
+
+Every model also rejects unknown fields and missing fields, and re-checks a value if it's edited after loading.
+
+Both covenants may be blank: that is a covenant-lite loan (AGR-2026-009 and AGR-2026-017 in the answer key).
+
+**Grid tiers.** `leverage_threshold` is the upper bound of a tier: a tier applies while leverage is below its threshold and at or above the one before. `PricingGrid.margin_for(leverage)` looks up the margin.
+
+### CSV rows
+
+`load_loans.py` also checks the CSV itself before building the loan:
+
+- columns must match the answer key exactly, in order
+- `agreement_id` must look like `AGR-2026-001`, and appear once
+- `margin_type` is `flat` or `grid`; a flat row must have `flat_margin_bps` and no grid, a grid row the reverse
+- `pricing_grid` must be valid JSON
+- numbers are read as exact decimals (never floats)
+
+`checked_by` and `checked_date` are audit columns and aren't part of the loan.
+
+### Files
+
+- `loan_rules.py`: the five-field `Loan` model and all limits (constants at the top)
+- `load_loans.py`: loads the CSV, reports every problem by line, exits 1 if any row fails
+- `data/hand_checked_loans.csv`: the 20 hand-checked agreements
+- `tests/`: all 20 loans load and match the answer key; every rule has a test that breaks it
