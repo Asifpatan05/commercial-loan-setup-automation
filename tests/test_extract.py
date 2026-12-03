@@ -178,3 +178,35 @@ def test_key_never_appears_in_code_or_files():
     root = Path(__file__).resolve().parent.parent
     for f in list(root.glob("*.py")) + list(root.glob("prompts/*.md")):
         assert "sk-or-" not in f.read_text(encoding="utf-8"), f
+
+
+def test_unescaped_quotes_from_the_agreement_are_repaired():
+    # Exactly what Nemotron sent for AGR-2026-004: the defined term's quote mark isn't escaped.
+    content = json.dumps(ANS_002).replace(
+        '"quote": "\\"Applicable Rate\\" means 175 basis points per annum."',
+        '"quote": "Applicable Rate" means 175 basis points per annum."')
+    assert '"quote": "Applicable Rate" means' in content
+    row = build_row(AGREEMENTS["AGR-2026-002"], {"model": "m", "choices": [{"message": {"content": content}}]})
+    assert row["needs_review"] == "false", row["review_reasons"]
+    assert row["flat_margin_bps"] == "175"
+
+
+def test_quote_marks_dropped_by_the_model_still_match():
+    ans = json.loads(json.dumps(ANS_002))
+    ans["margin"]["quote"] = "Applicable Rate means 175 basis points per annum."
+    assert build_row(AGREEMENTS["AGR-2026-002"], reply(ans))["needs_review"] == "false"
+
+
+def test_cut_off_reply_is_flagged_and_asked_again():
+    from extract import has_answer
+    cut = {"model": "m", "choices": [{"finish_reason": "length", "message": {"content": "", "reasoning": "..."}}]}
+    row = build_row(AGREEMENTS["AGR-2026-002"], cut)
+    assert "ran out of room before answering" in row["review_reasons"]
+    assert not has_answer(cut) and has_answer(reply(ANS_002))
+
+
+def test_missing_value_is_named():
+    ans = json.loads(json.dumps(ANS_002))
+    ans["maturity_date"] = {"value": None, "quote": None}
+    row = build_row(AGREEMENTS["AGR-2026-002"], reply(ans))
+    assert "maturity_date: none found" in row["review_reasons"]

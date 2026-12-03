@@ -80,6 +80,9 @@ def call_model(text: str, model: str, key: str) -> dict:
     body = {
         "model": model,
         "temperature": 0,
+        # Reasoning models can think until they run out of room and never answer.
+        "reasoning": {"effort": "low"},
+        "max_tokens": 16000,
         "messages": [
             {"role": "system", "content": PROMPT.read_text(encoding="utf-8")},
             {"role": "user", "content": text},
@@ -104,20 +107,55 @@ def call_model(text: str, model: str, key: str) -> dict:
         raise RuntimeError(f"OpenRouter HTTP {e.code}: {detail}") from None
 
 
+def _repair_quotes(s: str) -> str:
+    """Escape stray double quotes the model copied from the agreement.
+
+    Models copy defined terms like "Applicable Margin" into a JSON string
+    without escaping them. Each time the parser stops just after such a
+    quote, escape that quote and try again. Only quote marks change.
+    """
+    for _ in range(50):
+        try:
+            json.loads(s)
+            return s
+        except json.JSONDecodeError as e:
+            if not e.msg.startswith(("Expecting ',' delimiter", "Expecting ':' delimiter")):
+                raise
+            i = s.rfind('"', 0, e.pos)
+            if i <= 0 or s[i - 1] == "\\":
+                raise
+            s = s[:i] + '\\"' + s[i + 1:]
+    raise ValueError("too many stray quotes to repair")
+
+
 def parse_answer(raw: dict) -> dict:
-    """Pull the JSON object out of the model's reply, tolerating ``` fences."""
-    content = raw["choices"][0]["message"]["content"] or ""
+    """Pull the JSON object out of the model's reply, tolerating ``` fences
+    and unescaped quote marks copied from the agreement."""
+    choice = raw["choices"][0]
+    content = choice["message"].get("content") or ""
     m = re.search(r"\{.*\}", content, re.S)
     if not m:
+        if choice.get("finish_reason") == "length":
+            raise ValueError("model ran out of room before answering (finish_reason=length)")
         raise ValueError("reply has no JSON object")
-    return json.loads(m.group(0))
+    return json.loads(_repair_quotes(m.group(0)))
+
+
+def has_answer(raw: dict) -> bool:
+    """A saved reply is worth reusing only if it contains an answer."""
+    try:
+        return bool(re.search(r"\{.*\}", raw["choices"][0]["message"].get("content") or "", re.S))
+    except (KeyError, IndexError, TypeError):
+        return False
 
 
 # ---------------------------------------------------------------------------
 # Checking the answer against the agreement's own words
 # ---------------------------------------------------------------------------
 def _squash(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip()
+    """Compare words, not quote marks or spacing: the model may drop the
+    quotes around a defined term like "Applicable Margin"."""
+    return re.sub(r"\s+", " ", s.replace('"', "").replace("\u201c", "").replace("\u201d", "")).strip()
 
 
 def quote_found(quote, text: str) -> bool:
@@ -187,6 +225,10 @@ def check(agreement: dict, ans: dict) -> tuple[dict, list[str]]:
     q2 = g("margin").get("quote_2")
     if q2 and not quote_found(q2, text):
         reasons.append("margin: quote_2 not found in agreement")
+
+    for field in ("borrower", "commitment_amount", "maturity_date"):
+        if not g(field).get("value"):
+            reasons.append(f"{field}: none found")
 
     # Each value must match its own quote.
     b = g("borrower")
@@ -345,7 +387,8 @@ def main(argv=None) -> int:
         path = raw_dir / f"{a['agreement_id']}.json"
         raw, err = None, None
         saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-        if saved is not None and not args.refresh and same_model(saved.get("model", ""), args.model):
+        if (saved is not None and not args.refresh and has_answer(saved)
+                and same_model(saved.get("model", ""), args.model)):
             raw = saved
         elif stopped:
             err = "not run yet: " + stopped
