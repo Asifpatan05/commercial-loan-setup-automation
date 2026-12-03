@@ -49,3 +49,26 @@ which the Codespace exposes as an environment variable. The script reads
 `os.environ["OPENROUTER_API_KEY"]` and stops with a clear message if it's missing.
 For local runs outside Codespaces, a `.env` file is allowed; `.gitignore` excludes it,
 and only `.env.example` (no real key) is committed.
+
+## First full run (Nemotron): 30 clean, 10 flagged
+
+Model: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`. 7 flags are deliberate
+(anniversary maturities 001, 011, 020, 031, 038; SOFR/Base Rate 012; amendment 019, checked:
+the 200 bps tier was applied). 3 are real model misses, and in all three the value IS in the text:
+
+| Agreement | Field | Agreement text | What the model did (from its saved reasoning) |
+|---|---|---|---|
+| AGR-2026-016 | maturity_date | `"Revolving Termination Date" means August 25, 2031.` | Found it, decided a "termination date" isn't a maturity date, returned null |
+| AGR-2026-026 | min_interest_coverage_ratio | `Consolidated Interest Coverage Ratio shall not be less than 4.00:1.00` | Misread it as "shall be less than" (dropped "not"), returned null |
+| AGR-2026-029 | min_interest_coverage_ratio | `Interest Coverage Ratio shall not be less than 2.00:1.00` | Same misreading, returned null |
+
+The checks worked: each null was flagged, never treated as covenant-lite or guessed.
+
+**Prompt fixes** (in `prompts/extraction_system_prompt.md`):
+- "Revolving Termination Date" and any "Termination Date" with a date is the maturity date.
+- Copy the coverage covenant sentence into the quote first, then read the value from the quote; watch for "not".
+- Escape double quotes inside JSON strings (8 replies broke on unescaped `"Applicable Margin"`).
+- Keep reasoning short (3 replies were cut off mid-thinking; calls now also send reasoning effort low).
+
+To apply: `python extract.py --refresh --only AGR-2026-016 --only AGR-2026-026 --only AGR-2026-029`
+(3 requests; the free limit resets at 05:30 IST).
