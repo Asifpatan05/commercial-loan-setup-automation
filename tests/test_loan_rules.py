@@ -112,10 +112,12 @@ BAD = [
     (("covenants", "min_interest_coverage_ratio"), "0.90", "greater than or equal"),
     (("covenants", "min_interest_coverage_ratio"), "25.00", "less than or equal"),
     (("covenants", "fixed_charge_ratio"), "1.25", "Extra inputs"),
+    (("covenants",), {"max_leverage_ratio": "4.00"}, "Field required"),
     # 5a. flat margin
     (("margin",), {"type": "flat", "bps": -10}, "greater than or equal"),
     (("margin",), {"type": "flat", "bps": 2001}, "less than or equal"),
-    (("margin",), {"type": "flat", "bps": 225.5}, "integer"),
+    (("margin",), {"type": "flat", "bps": 225.5}, "float"),
+    (("margin",), {"type": "flat", "bps": 225.0}, "float"),
     (("margin",), {"type": "floating", "bps": 225}, "expected tags"),
     (("margin",), {"bps": 225}, "discriminator"),
 ]
@@ -142,6 +144,7 @@ GRID_BAD = [
     (tiers(("0", 125), ("99.00", 200)), "greater than 0"),
     (tiers(("1.50", 125), ("5.00", 150), ("99.00", 200)), "above the 4.00x leverage covenant"),
     ({"type": "grid", "tiers": [{"leverage_threshold": "1.50", "bps": 125}]}, "Field required"),
+    (tiers(("1.50", 125.0), ("99.00", 200)), "float"),
 ]
 
 
@@ -182,6 +185,7 @@ CSV_GOOD = {
 
 @pytest.mark.parametrize("change,msg", [
     ({"agreement_id": "2026-004"}, "pattern"),
+    ({"agreement_id": "AGR-26-004"}, "pattern"),
     ({"margin_type": "Flat"}, "'flat' or 'grid'"),
     ({"flat_margin_bps": ""}, "flat_margin_bps is blank"),
     ({"pricing_grid": '[{"leverage_threshold": 2.0, "margin_bps": 150}]'}, "also filled in"),
@@ -191,6 +195,11 @@ CSV_GOOD = {
 def test_csv_row_rejects(change, msg):
     with pytest.raises(ValidationError, match=msg):
         CsvRow.model_validate({**CSV_GOOD, **change})
+
+
+def test_csv_future_year_id_accepted():
+    row = CsvRow.model_validate({**CSV_GOOD, "agreement_id": "AGR-2027-001"})
+    assert row.agreement_id == "AGR-2027-001"
 
 
 def test_csv_bad_grid_json_rejected():
