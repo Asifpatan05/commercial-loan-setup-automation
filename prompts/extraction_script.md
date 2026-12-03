@@ -11,6 +11,22 @@ repeatable. Allow --model to override it.
 - Read the API key only from the OPENROUTER_API_KEY environment variable
   (a Codespaces secret). Never put the key in code, prompts, tests or any
   file, and never print it. Stop with a clear message if it's missing.
+- Every row must pass the loan field rules in loan_rules.py (the Pydantic
+  Loan model from the last stage). Import Loan from there; don't copy or
+  loosen the rules. A row that breaks one is left blank and flagged:
+  - borrower: text, 2-200 characters, at least one letter, no tabs,
+    newlines or double spaces.
+  - commitment_amount: exact Decimal (never float), 1,000,000 to
+    25,000,000,000, at most 2 decimal places.
+  - maturity_date: YYYY-MM-DD, a real date, 2000-01-01 to 2060-12-31.
+  - covenants: max_leverage_ratio 0.50-10.00 and
+    min_interest_coverage_ratio 1.00-20.00, 2 decimal places; each may
+    be blank only if the agreement truly has none.
+  - margin: flat basis points 0-2,000 in 0.5 steps (1.875% = 187.5),
+    or the whole pricing grid: 2-10 tiers, thresholds rising, margins
+    never falling, the last tier the 99.00 catch-all, and no real tier
+    above the max_leverage_ratio covenant.
+  - unknown or missing fields are rejected.
 - Keep the model's instructions in prompts/extraction_system_prompt.md.
   Ask for one JSON object with each loan field's value AND an exact quote
   of the agreement words it came from.
