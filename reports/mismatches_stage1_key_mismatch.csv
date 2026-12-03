@@ -1,0 +1,118 @@
+agreement_id,field,outcome,key_value,row_value,note,row_needs_review,row_review_reasons
+AGR-2026-001,borrower_name,wrong,"Northgate Industrial Holdings, Inc.","Calloway Specialty Chemicals, Inc.",,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-004,borrower_name,wrong,Cedar Ridge Logistics LLC,"Northwind Materials Holdings, Inc.",,false,
+AGR-2026-006,borrower_name,wrong,"Harborline Energy Partners, L.P.","Oakhaven Dental Partners, LLC",,false,
+AGR-2026-008,borrower_name,wrong,Bellwether Medical Systems Corporation,Cobalt Bay Seafood Company,,false,
+AGR-2026-009,borrower_name,wrong,Summit Pass Software Holdings LLC,"Ironwood Collision Centers, LLC",,false,
+AGR-2026-012,borrower_name,wrong,Riverton Specialty Foods Inc.,"Ellery Grove Foods, Inc.",,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,borrower_name,wrong,Keystone Aggregates Corporation,"Tidewater Marine Terminals, LLC",,false,
+AGR-2026-015,borrower_name,wrong,Pinecrest Hospitality Group LLC,"Larkspur Veterinary Group, LLC",,false,
+AGR-2026-017,borrower_name,wrong,Ashford Clinical Laboratories Holdings LLC,"Meridian Crest Hospitality Group, Inc.",,false,
+AGR-2026-019,borrower_name,wrong,Tidewater Packaging Corporation,Harbor Point Logistics LLC,,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,borrower_name,wrong,Granite Bay Semiconductor Inc.,"Granite Falls Precision Components, Inc.",,false,
+AGR-2026-023,borrower_name,wrong,Lakeshore Freight Holdings LLC,Halverson Agricultural Equipment Co.,,false,
+AGR-2026-025,borrower_name,wrong,Copperline Data Centers LLC,"Ravenswood Clinical Labs, Inc.",,false,
+AGR-2026-028,borrower_name,wrong,Westbrook Dental Partners Holdings LLC,Lakeshore Building Products Corp.,,false,
+AGR-2026-030,borrower_name,wrong,Meridian Agricultural Supply Co.,"Ridgeline Telecom Towers, Inc.",,false,
+AGR-2026-031,borrower_name,wrong,Oakhurst Retail Properties Corporation,"Pemberton Office Solutions, Inc.",,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,borrower_name,wrong,Bluestem Renewables Holdings LLC,Arden Hill Beverage Co.,,false,
+AGR-2026-036,borrower_name,wrong,Fairhaven Precision Components Inc.,"Wexford Insurance Brokerage, LLC",,false,
+AGR-2026-038,borrower_name,wrong,Stonebridge Insurance Services Holdings LLC,Juniper Valley Utilities Corp.,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-040,borrower_name,wrong,Clearwater Municipal Services Corporation,"Sablewood Logistics Parks, Inc.",,false,
+AGR-2026-001,commitment_amount,wrong,750000000,500000000,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-004,commitment_amount,wrong,125000000,750000000,,false,
+AGR-2026-006,commitment_amount,wrong,400000000,150000000,,false,
+AGR-2026-008,commitment_amount,wrong,42500000,200000000,,false,
+AGR-2026-009,commitment_amount,wrong,310000000,475000000,,false,
+AGR-2026-012,commitment_amount,wrong,85000000,275000000,,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,commitment_amount,wrong,1150000000,850000000,,false,
+AGR-2026-015,commitment_amount,wrong,65000000,120000000,,false,
+AGR-2026-017,commitment_amount,wrong,575000000,425000000,,false,
+AGR-2026-019,commitment_amount,wrong,220000000,550000000,,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,commitment_amount,wrong,500000000,175000000,,false,
+AGR-2026-023,commitment_amount,wrong,150000000,125000000,,false,
+AGR-2026-025,commitment_amount,wrong,900000000,200000000,,false,
+AGR-2026-028,commitment_amount,wrong,95000000,600000000,,false,
+AGR-2026-030,commitment_amount,wrong,35000000,350000000,,false,
+AGR-2026-031,commitment_amount,wrong,260000000,225000000,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,commitment_amount,wrong,340000000,160000000,,false,
+AGR-2026-036,commitment_amount,wrong,180000000,200000000,,false,
+AGR-2026-038,commitment_amount,wrong,640000000,275000000,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-040,commitment_amount,wrong,275000000,325000000,,false,
+AGR-2026-001,maturity_date,wrong,2027-01-15,2031-07-02,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-004,maturity_date,wrong,2026-12-31,2031-07-14,,false,
+AGR-2026-006,maturity_date,wrong,2026-12-30,2031-07-21,,false,
+AGR-2026-008,maturity_date,wrong,2026-12-14,2031-07-28,,false,
+AGR-2026-009,maturity_date,wrong,2026-11-30,2033-07-30,,false,
+AGR-2026-012,maturity_date,wrong,2026-12-22,2031-08-11,,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,maturity_date,wrong,2026-12-29,2031-08-18,,false,
+AGR-2026-015,maturity_date,wrong,2026-11-27,2031-08-20,,false,
+AGR-2026-017,maturity_date,wrong,2027-01-14,2031-08-27,,false,
+AGR-2026-019,maturity_date,wrong,2026-12-01,2031-09-03,,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,maturity_date,wrong,2027-01-08,2031-09-10,,false,
+AGR-2026-023,maturity_date,wrong,2026-12-18,2031-09-17,,false,
+AGR-2026-025,maturity_date,wrong,2027-01-12,2031-09-24,,false,
+AGR-2026-028,maturity_date,wrong,2026-12-23,2031-10-06,,false,
+AGR-2026-030,maturity_date,wrong,2026-11-24,2031-10-13,,false,
+AGR-2026-031,maturity_date,wrong,2026-12-10,2031-10-15,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,maturity_date,wrong,2027-01-05,2031-10-27,,false,
+AGR-2026-036,maturity_date,wrong,2026-12-04,2031-11-03,,false,
+AGR-2026-038,maturity_date,wrong,2027-01-11,2031-11-10,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-040,maturity_date,wrong,2026-12-16,2031-11-13,,false,
+AGR-2026-001,max_leverage_ratio,wrong,4.00,3.75,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-006,max_leverage_ratio,wrong,4.75,4.50,,false,
+AGR-2026-008,max_leverage_ratio,wrong,3.25,3.50,,false,
+AGR-2026-009,max_leverage_ratio,wrong,,5.50,,false,
+AGR-2026-012,max_leverage_ratio,wrong,3.75,3.50,,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,max_leverage_ratio,wrong,3.50,4.00,,false,
+AGR-2026-015,max_leverage_ratio,wrong,4.25,5.00,,false,
+AGR-2026-017,max_leverage_ratio,wrong,,4.00,,false,
+AGR-2026-019,max_leverage_ratio,wrong,4.00,3.75,,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,max_leverage_ratio,wrong,3.50,3.75,,false,
+AGR-2026-023,max_leverage_ratio,wrong,4.50,3.25,,false,
+AGR-2026-025,max_leverage_ratio,wrong,6.00,3.50,,false,
+AGR-2026-028,max_leverage_ratio,wrong,5.50,3.75,,false,
+AGR-2026-030,max_leverage_ratio,wrong,3.00,4.25,,false,
+AGR-2026-031,max_leverage_ratio,wrong,4.00,3.50,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,max_leverage_ratio,wrong,5.25,3.75,,false,
+AGR-2026-036,max_leverage_ratio,wrong,3.00,5.25,,false,
+AGR-2026-038,max_leverage_ratio,wrong,4.25,4.00,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-001,min_interest_coverage_ratio,wrong,2.50,3.00,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-006,min_interest_coverage_ratio,wrong,2.25,2.50,,false,
+AGR-2026-008,min_interest_coverage_ratio,wrong,3.00,3.50,,false,
+AGR-2026-009,min_interest_coverage_ratio,wrong,,2.00,,false,
+AGR-2026-012,min_interest_coverage_ratio,wrong,2.75,3.00,,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,min_interest_coverage_ratio,wrong,3.25,3.00,,false,
+AGR-2026-015,min_interest_coverage_ratio,wrong,2.00,2.25,,false,
+AGR-2026-017,min_interest_coverage_ratio,wrong,,2.75,,false,
+AGR-2026-019,min_interest_coverage_ratio,wrong,2.75,3.00,,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,min_interest_coverage_ratio,wrong,3.25,3.00,,false,
+AGR-2026-023,min_interest_coverage_ratio,wrong,2.25,3.50,,false,
+AGR-2026-025,min_interest_coverage_ratio,wrong,1.75,3.00,,false,
+AGR-2026-028,min_interest_coverage_ratio,wrong,1.50,3.00,,false,
+AGR-2026-030,min_interest_coverage_ratio,wrong,3.50,2.50,,false,
+AGR-2026-031,min_interest_coverage_ratio,wrong,2.50,3.00,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,min_interest_coverage_ratio,wrong,2.00,3.00,,false,
+AGR-2026-036,min_interest_coverage_ratio,wrong,3.25,2.00,,false,
+AGR-2026-038,min_interest_coverage_ratio,wrong,2.50,2.75,,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-040,min_interest_coverage_ratio,wrong,3.00,3.25,,false,
+AGR-2026-004,margin_flat,wrong,flat: 225,"grid: [{""leverage_threshold"": ""1.50"", ""margin_bps"": ""125""}, {""leverage_threshold"": ""2.50"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""175""}]",,false,
+AGR-2026-009,margin_flat,wrong,flat: 375,flat: 325,,false,
+AGR-2026-015,margin_flat,wrong,flat: 300,flat: 275,,false,
+AGR-2026-023,margin_flat,wrong,flat: 275,flat: 150,,false,
+AGR-2026-028,margin_flat,wrong,flat: 450,"grid: [{""leverage_threshold"": ""1.50"", ""margin_bps"": ""115""}, {""leverage_threshold"": ""2.25"", ""margin_bps"": ""135""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""155""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""180""}]",,false,
+AGR-2026-036,margin_flat,wrong,flat: 175,"grid: [{""leverage_threshold"": ""3.00"", ""margin_bps"": ""225""}, {""leverage_threshold"": ""4.00"", ""margin_bps"": ""250""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""275""}]",,false,
+AGR-2026-001,margin_grid,wrong,"grid: [{""leverage_threshold"": 1.50, ""margin_bps"": 125}, {""leverage_threshold"": 2.50, ""margin_bps"": 150}, {""leverage_threshold"": 3.50, ""margin_bps"": 175}, {""leverage_threshold"": 99.00, ""margin_bps"": 200}]","grid: [{""leverage_threshold"": ""1.00"", ""margin_bps"": ""100""}, {""leverage_threshold"": ""2.00"", ""margin_bps"": ""125""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""175""}]",,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-006,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.00, ""margin_bps"": 175}, {""leverage_threshold"": 3.00, ""margin_bps"": 200}, {""leverage_threshold"": 4.00, ""margin_bps"": 225}, {""leverage_threshold"": 99.00, ""margin_bps"": 250}]","grid: [{""leverage_threshold"": ""2.50"", ""margin_bps"": ""200""}, {""leverage_threshold"": ""3.50"", ""margin_bps"": ""225""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""250""}]",,false,
+AGR-2026-008,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.00, ""margin_bps"": 150}, {""leverage_threshold"": 3.00, ""margin_bps"": 175}, {""leverage_threshold"": 99.00, ""margin_bps"": 200}]","grid: [{""leverage_threshold"": ""1.75"", ""margin_bps"": ""110""}, {""leverage_threshold"": ""2.75"", ""margin_bps"": ""135""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""160""}]",,false,
+AGR-2026-012,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.25, ""margin_bps"": 150}, {""leverage_threshold"": 3.25, ""margin_bps"": 175}, {""leverage_threshold"": 99.00, ""margin_bps"": 200}]",flat: 187.5,,true,agreement gives SOFR and Base Rate margins; SOFR used
+AGR-2026-014,margin_grid,wrong,"grid: [{""leverage_threshold"": 1.00, ""margin_bps"": 100}, {""leverage_threshold"": 1.75, ""margin_bps"": 125}, {""leverage_threshold"": 2.50, ""margin_bps"": 150}, {""leverage_threshold"": 3.25, ""margin_bps"": 175}, {""leverage_threshold"": 99.00, ""margin_bps"": 200}]","grid: [{""leverage_threshold"": ""1.00"", ""margin_bps"": ""100""}, {""leverage_threshold"": ""1.75"", ""margin_bps"": ""115""}, {""leverage_threshold"": ""2.50"", ""margin_bps"": ""130""}, {""leverage_threshold"": ""3.25"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""175""}]",,false,
+AGR-2026-017,margin_grid,wrong,"grid: [{""leverage_threshold"": 4.00, ""margin_bps"": 325}, {""leverage_threshold"": 4.50, ""margin_bps"": 350}, {""leverage_threshold"": 99.00, ""margin_bps"": 375}]","grid: [{""leverage_threshold"": ""1.50"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""2.50"", ""margin_bps"": ""175""}, {""leverage_threshold"": ""3.25"", ""margin_bps"": ""200""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""225""}]",,false,
+AGR-2026-019,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.00, ""margin_bps"": 125}, {""leverage_threshold"": 3.00, ""margin_bps"": 150}, {""leverage_threshold"": 4.00, ""margin_bps"": 175}, {""leverage_threshold"": 99.00, ""margin_bps"": 200}]","grid: [{""leverage_threshold"": ""2.00"", ""margin_bps"": ""125""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""200""}]",,true,agreement contains an amendment; confirm it's applied
+AGR-2026-021,margin_grid,wrong,"grid: [{""leverage_threshold"": 1.50, ""margin_bps"": 112}, {""leverage_threshold"": 2.25, ""margin_bps"": 137}, {""leverage_threshold"": 3.00, ""margin_bps"": 162}, {""leverage_threshold"": 99.00, ""margin_bps"": 187}]","grid: [{""leverage_threshold"": ""2.00"", ""margin_bps"": ""160""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""185""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""210""}]",,false,
+AGR-2026-025,margin_grid,wrong,"grid: [{""leverage_threshold"": 3.00, ""margin_bps"": 225}, {""leverage_threshold"": 4.00, ""margin_bps"": 250}, {""leverage_threshold"": 5.00, ""margin_bps"": 275}, {""leverage_threshold"": 99.00, ""margin_bps"": 300}]","grid: [{""leverage_threshold"": ""1.75"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""2.75"", ""margin_bps"": ""175""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""200""}]",,false,
+AGR-2026-030,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.00, ""margin_bps"": 175}, {""leverage_threshold"": 3.00, ""margin_bps"": 200}, {""leverage_threshold"": 99.00, ""margin_bps"": 225}]",flat: 200,,false,
+AGR-2026-031,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.50, ""margin_bps"": 150}, {""leverage_threshold"": 3.25, ""margin_bps"": 175}, {""leverage_threshold"": 3.75, ""margin_bps"": 200}, {""leverage_threshold"": 99.00, ""margin_bps"": 225}]","grid: [{""leverage_threshold"": ""1.50"", ""margin_bps"": ""125""}, {""leverage_threshold"": ""2.50"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""175""}]",,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-034,margin_grid,wrong,"grid: [{""leverage_threshold"": 3.00, ""margin_bps"": 200}, {""leverage_threshold"": 4.00, ""margin_bps"": 225}, {""leverage_threshold"": 5.00, ""margin_bps"": 250}, {""leverage_threshold"": 99.00, ""margin_bps"": 275}]","grid: [{""leverage_threshold"": ""2.00"", ""margin_bps"": ""140""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""165""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""190""}]",,false,
+AGR-2026-038,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.75, ""margin_bps"": 175}, {""leverage_threshold"": 3.50, ""margin_bps"": 200}, {""leverage_threshold"": 99.00, ""margin_bps"": 225}]","grid: [{""leverage_threshold"": ""2.00"", ""margin_bps"": ""135""}, {""leverage_threshold"": ""3.00"", ""margin_bps"": ""160""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""185""}]",,true,maturity_date: computed as Closing Date + 5 years
+AGR-2026-040,margin_grid,wrong,"grid: [{""leverage_threshold"": 2.00, ""margin_bps"": 137}, {""leverage_threshold"": 3.00, ""margin_bps"": 162}, {""leverage_threshold"": 99.00, ""margin_bps"": 187}]","grid: [{""leverage_threshold"": ""1.75"", ""margin_bps"": ""150""}, {""leverage_threshold"": ""2.75"", ""margin_bps"": ""175""}, {""leverage_threshold"": ""99.00"", ""margin_bps"": ""200""}]",,false,
