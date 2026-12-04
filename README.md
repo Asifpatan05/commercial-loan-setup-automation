@@ -104,8 +104,8 @@ python review_queue.py --accuracy reports/accuracy_<label>.csv --key data/<answe
 ```
 
 Writes `out/review_queue.csv`: one line per agreement and field (40 x 6 = 240), with the decision,
-the step that stopped it, the reason, the name of the check that failed (`failed_check`, e.g.
-`pricing_grid_levels_complete`, `maturity_date_anniversary_computed`, `awaiting_answer_key`), the extracted and key values, and the agreement quotes a
+the first step that stopped it and its reason, every check that failed for the cell (`failed_check`,
+`; `-separated, the stopping one first, e.g. `rule_failed; borrower_title_mismatch`), the extracted and key values, and the agreement quotes a
 reviewer needs. Steps 1–3 (real problems) are listed first. The rule is in `docs/stage3_notes.md`;
 the prompt is in `prompts/review_queue.md`.
 
