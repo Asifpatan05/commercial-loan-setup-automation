@@ -140,6 +140,12 @@ What it shows for the agreement picked (all 40, as `AGR-2026-001 - <borrower>`):
   A saved quote that isn't in the agreement is shown as saved and adds `source_quote_found` to failed_check.
   Real problems (queue steps 1-3, or a quote not found) come first; step 4 lines are labelled as awaiting
   the answer key.
+- **key_value** (keyed agreements only, `has_answer_key` true; hidden for the others): the hand-checked key
+  value, right after extracted_value and in the same format. It is read from the `key_value` column of
+  `out/review_queue.csv`, which `python review_queue.py --key <matching key>` fills (add
+  `--accuracy reports/accuracy_<label>.csv` as above). Until then every keyed line shows `awaiting key`.
+  A key value that differs from the extracted value is shown as `MISMATCH: <key value>` and listed under the table.
+  Don't pass `data/hand_checked_loans.csv` as the key: it describes different loans.
 - **Review a flag**: mark a field `confirmed`, or `corrected` with the new value; the reviewer's name is required.
   Saved to `out/review_status.csv` (`flagged` / `clear` / `confirmed` / `corrected`; reviewer blank while flagged).
 

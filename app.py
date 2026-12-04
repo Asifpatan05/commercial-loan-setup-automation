@@ -49,7 +49,10 @@ for f in pdata.setup_row(row):
 flags = pdata.build_flags(aid, queue, status, texts)
 st.subheader("Review flags")
 st.caption("Every review queue line for this agreement. Real problems (queue steps 1-3, or a quote not "
-           "found in the agreement) are listed first. source_quote is the full sentence from the agreement.")
+           "found in the agreement) are listed first. source_quote is the full sentence from the agreement. "
+           "Keyed agreements add key_value, the hand-checked key value from review_queue.py --key: "
+           f"'{pdata.AWAITING_KEY}' until the key is loaded, and '{pdata.MISMATCH}' when it differs "
+           "from the extracted value.")
 
 groups = [
     ("problem", "Real problems (queue steps 1-3, or source_quote_found)"),
@@ -64,7 +67,11 @@ for group, title in groups:
             st.success("No real problems for this agreement.")
         continue
     st.markdown(f"**{title}** ({len(lines)})")
-    st.table(pd.DataFrame([{c: fl[c] for c in pdata.FLAG_COLUMNS} for fl in lines]).set_index("field_name"))
+    columns = pdata.flag_columns(lines)
+    st.table(pd.DataFrame([{c: fl[c] for c in columns} for fl in lines]).set_index("field_name"))
+    mismatched = [fl["field_name"] for fl in lines if fl.get("key_mismatch")]
+    if mismatched:
+        st.error(f"key_value differs from extracted_value: {', '.join(mismatched)}")
 
 # ---------------------------------------------------------------- review actions
 st.subheader("Review a flag")
