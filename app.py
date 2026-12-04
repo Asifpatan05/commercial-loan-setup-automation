@@ -18,6 +18,7 @@ try:
     rows = pdata.load_rows()
     queue = pdata.load_queue()
     status = pdata.load_status()
+    texts = pdata.load_agreement_texts()
 except (OSError, pdata.PageDataError) as e:
     st.error(f"Can't load the pipeline files: {e}. Run python extract.py, then python review_queue.py.")
     st.stop()
@@ -45,12 +46,13 @@ for f in pdata.setup_row(row):
             st.warning(f.warning)
 
 # ---------------------------------------------------------------- flags
-flags = pdata.build_flags(aid, queue, status)
+flags = pdata.build_flags(aid, queue, status, texts)
 st.subheader("Review flags")
-st.caption("Every review queue line for this agreement. Real problems (queue steps 1-3) are listed first.")
+st.caption("Every review queue line for this agreement. Real problems (queue steps 1-3, or a quote not "
+           "found in the agreement) are listed first. source_quote is the full sentence from the agreement.")
 
 groups = [
-    ("problem", "Real problems (queue steps 1-3)"),
+    ("problem", "Real problems (queue steps 1-3, or source_quote_found)"),
     ("awaiting_answer_key", "Awaiting the answer key (queue step 4): no matching hand-checked key yet, "
                             "so these fields haven't earned auto-accept"),
     ("other", "Other queue lines (steps 5-6)"),

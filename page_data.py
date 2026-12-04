@@ -6,6 +6,7 @@ Inputs are files only:
     out/loan_rows.csv       extract.py      one row per agreement
     out/review_queue.csv    review_queue.py one line per agreement x field
     out/review_status.csv   this page       reviewer decisions (created if missing)
+    data/new_agreements_jul_nov_2026.csv    the agreement text, for each quote's full sentence
 
 The page never reads the OpenRouter key; it doesn't call the model.
 """
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parent
 ROWS = ROOT / "out" / "loan_rows.csv"
 QUEUE = ROOT / "out" / "review_queue.csv"
 STATUS = ROOT / "out" / "review_status.csv"
+AGREEMENTS = ROOT / "data" / "new_agreements_jul_nov_2026.csv"
 
 # The setup row, in intake-screen order: (screen label, field name).
 SETUP_FIELDS = [
@@ -98,6 +100,11 @@ def _write_status(path: Path, rows: list[dict]) -> None:
         w.writeheader()
         w.writerows(rows)
     os.replace(tmp, path)
+
+
+def load_agreement_texts(path: Path | None = None) -> dict[str, str]:
+    """Agreement text by agreement_id."""
+    return {r["agreement_id"]: r["agreement_text"] for r in _read_csv(path or AGREEMENTS)}
 
 
 def agreement_options(rows: dict[str, dict]) -> list[str]:
@@ -280,45 +287,124 @@ def format_extracted(field: str, raw: str) -> str:
         return f"{raw} (error: {e})"
 
 
-def source_quote(line: dict) -> str:
-    """The full agreement wording, both quotes when there are two. Never shortened."""
-    return " | ".join(q for q in (line.get("quote", ""), line.get("quote_2", "")) if q)
+# A sentence ends at . ! or ? followed by space and a word that doesn't start in lower case, or at
+# the end of the text. So "Corp., a Delaware corporation" and "2.00:1.00" don't end one, but
+# "Inc. \"Closing Date\" means" and "Section 1.01. \"Borrower\"" do.
+_SENTENCE_END = re.compile(r"[.!?](?=\s+[^\sa-z]|\s*$)")
+_QUOTE_MARKS = '"\u201c\u201d'
+# The model writes JSON null as a quote when it has none; that is no quote, not a missing one.
+_NO_QUOTE = {"", "null", "none"}
+# When a short quote ("3.00:1.00") is in more than one sentence, the one that names the field.
+_FIELD_SENTENCE = {
+    "max_leverage_ratio": lambda s: "leverage" in s and not re.search(r"bps|basis points|applicable", s),
+    "min_interest_coverage_ratio": lambda s: "coverage" in s,
+}
 
 
-def step_group(line: dict) -> str:
+def _squashed(text: str) -> tuple[str, list[int]]:
+    """The text without quote marks and with runs of space as one, plus each kept char's position.
+    The same comparison extract.py uses to check a quote is the agreement's words."""
+    chars, where = [], []
+    for i, ch in enumerate(text):
+        if ch in _QUOTE_MARKS:
+            continue
+        if ch.isspace():
+            if not chars or chars[-1] == " ":
+                continue
+            ch = " "
+        chars.append(ch)
+        where.append(i)
+    return "".join(chars), where
+
+
+def quote_sentences(text: str, quote: str) -> list[str]:
+    """Every full sentence of the agreement that contains the quote, from the sentence break before
+    it to the one after it, never shortened. Empty when the quote isn't in the text."""
+    needle = _squashed(quote)[0].strip()
+    if not needle:
+        return []
+    flat, where = _squashed(text)
+    ends = [m.start() for m in _SENTENCE_END.finditer(text)]
+    found, at = [], flat.find(needle)
+    while at != -1:
+        start, end = where[at], where[at + len(needle) - 1]          # first and last char of the quote
+        before = [e for e in ends if e < start]
+        after = [e for e in ends if e >= end]
+        sentence = text[(before[-1] + 1 if before else 0):(after[0] + 1 if after else len(text))].strip()
+        if sentence not in found:
+            found.append(sentence)
+        at = flat.find(needle, at + 1)
+    return found
+
+
+def quote_sentence(text: str, quote: str, field: str = "") -> str | None:
+    """The sentence to show for a saved quote, or None if the quote isn't in the agreement.
+    A quote found in several sentences shows the one that names the field, else all of them."""
+    found = quote_sentences(text, quote)
+    if not found:
+        return None
+    named = [s for s in found if _FIELD_SENTENCE.get(field, lambda s: False)(s.lower())]
+    return " | ".join(named if len(named) == 1 else found)
+
+
+def source_quote(line: dict, text: str) -> tuple[str, bool]:
+    """(what the page shows as source_quote, whether every saved quote was found in the text).
+    Each quote becomes its full sentence; a quote not found is shown exactly as saved."""
+    shown, all_found = [], True
+    for q in (line.get("quote", ""), line.get("quote_2", "")):
+        if q.strip().lower() in _NO_QUOTE:
+            continue
+        sentence = quote_sentence(text, q, line.get("field", ""))
+        if sentence is None:
+            all_found = False
+        if (sentence or q) not in shown:
+            shown.append(sentence or q)
+    return " | ".join(shown), all_found
+
+
+def add_check(checks: str, name: str) -> str:
+    names = [c for c in checks.split("; ") if c]
+    return "; ".join(names if name in names else names + [name])
+
+
+def step_group(line: dict, quote_found: bool = True) -> str:
     step = int(line["stopped_at_step"])
-    if step <= 3:
+    if step <= 3 or not quote_found:
         return "problem"
     if step == 4:
         return "awaiting_answer_key"
     return "other"
 
 
-def build_flags(agreement_id: str, queue: list[dict], status: dict[tuple[str, str], dict]) -> list[dict]:
+def build_flags(agreement_id: str, queue: list[dict], status: dict[tuple[str, str], dict],
+                texts: dict[str, str] | None = None) -> list[dict]:
     """Every queue line for one agreement: the seven flag columns plus the step and reason.
-    Real problems (steps 1-3) first, then step 4 (awaiting the answer key), then the rest."""
-    lines = [q for q in queue if q["agreement_id"] == agreement_id]
+    Real problems (steps 1-3, or a quote not in the agreement) first, then step 4 (awaiting the
+    answer key), then the rest. texts: agreement text by id (default: read from data/)."""
+    text = (texts if texts is not None else load_agreement_texts()).get(agreement_id, "")
     order = {"problem": 0, "awaiting_answer_key": 1, "other": 2}
-    lines.sort(key=lambda q: (order[step_group(q)], int(q["stopped_at_step"]), QUEUE_FIELDS.index(q["field"])))
     flags = []
-    for q in lines:
-        default = "flagged" if q["decision"] == "review" else "clear"
+    for q in (q for q in queue if q["agreement_id"] == agreement_id):
+        quote, found = source_quote(q, text)
+        checks = q["failed_check"] if found else add_check(q["failed_check"], "source_quote_found")
+        default = "flagged" if q["decision"] == "review" or not found else "clear"
         saved = status.get((agreement_id, q["field"]), {})
         review_status = saved.get("review_status") or default
         flags.append({
             "agreement_id": agreement_id,
             "field_name": q["field"],
             "extracted_value": format_extracted(q["field"], q["extracted_value"]),
-            "source_quote": source_quote(q),
-            "failed_check": q["failed_check"],
+            "source_quote": quote,
+            "failed_check": checks,
             "review_status": review_status,
             "reviewer": "" if review_status == "flagged" else saved.get("reviewer", ""),
             # Not part of the seven columns; the page uses them for grouping and actions.
             "step": int(q["stopped_at_step"]),
-            "group": step_group(q),
-            "reason": q["reason"],
+            "group": step_group(q, found),
+            "reason": q["reason"] if found else q["reason"] + "; saved quote not found in the agreement",
             "corrected_value": saved.get("corrected_value", "") if review_status == "corrected" else "",
         })
+    flags.sort(key=lambda f: (order[f["group"]], f["step"], QUEUE_FIELDS.index(f["field_name"])))
     return flags
 
 

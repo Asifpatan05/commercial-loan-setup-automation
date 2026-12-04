@@ -127,6 +127,13 @@ def test_whole_flat_margin_is_whole_and_not_flagged():
 
 # ---------------------------------------------------------------- flags
 
+TEXTS = pdata.load_agreement_texts()
+
+
+def flag(aid, name, queue=None, texts=None):
+    return next(fl for fl in pdata.build_flags(aid, queue or QUEUE, {}, texts or TEXTS) if fl["field_name"] == name)
+
+
 def test_flags_have_seven_columns_and_the_full_quote():
     flags = pdata.build_flags("AGR-2026-001", QUEUE, {})
     assert len(flags) == 6
@@ -135,13 +142,68 @@ def test_flags_have_seven_columns_and_the_full_quote():
         shown = {c: fl[c] for c in pdata.FLAG_COLUMNS}
         assert list(shown) == ["agreement_id", "field_name", "extracted_value", "source_quote",
                                "failed_check", "review_status", "reviewer"]
-        q = raw[fl["field_name"]]
-        assert fl["source_quote"] == " | ".join(x for x in (q["quote"], q["quote_2"]) if x)
+        for q in (raw[fl["field_name"]]["quote"], raw[fl["field_name"]]["quote_2"]):
+            assert q in fl["source_quote"]                     # the saved quote, inside its sentence
     margin = next(fl for fl in flags if fl["field_name"] == "margin")
-    assert margin["source_quote"] == raw["margin"]["quote"] and len(margin["source_quote"]) > 100
+    assert margin["source_quote"] == '"Applicable Margin": ' + raw["margin"]["quote"]
     assert margin["failed_check"] == "pricing_grid_levels_complete"
     assert margin["extracted_value"] == ("grid: from 0.00: 100 bps; from 1.00: 125 bps; "
                                          "from 2.00: 150 bps; from 3.00: 175 bps")
+
+
+def test_source_quote_is_the_full_sentence_from_the_agreement():
+    c = flag("AGR-2026-019", "commitment_amount")
+    assert c["source_quote"] == '"Aggregate Commitments" means $550,000,000.'
+    assert c["failed_check"] == "amendment_present"
+    # The CSVs keep the saved quote as it was.
+    saved = next(q for q in QUEUE if q["agreement_id"] == "AGR-2026-019" and q["field"] == "commitment_amount")
+    assert saved["quote"] == "$550,000,000" == ROWS["AGR-2026-019"]["commitment_quote"]
+
+
+def test_two_quotes_show_two_sentences():
+    assert flag("AGR-2026-001", "maturity_date")["source_quote"] == (
+        '"Maturity Date" means the fifth anniversary of the Closing Date. | "Closing Date" means July 2, 2026.')
+
+
+def test_short_covenant_quote_shows_the_covenant_sentence_not_the_grid():
+    # '3.00:1.00' is in AGR-2026-001's grid twice and in the covenant once.
+    assert flag("AGR-2026-001", "min_interest_coverage_ratio")["source_quote"] == (
+        "Total Net Leverage Ratio not to exceed 3.75:1.00; Interest Coverage Ratio not less than 3.00:1.00.")
+
+
+@pytest.mark.parametrize("text, quote, sentence", [
+    ('A. "Borrower" means Acme Corp., a Delaware corporation. B.', "Acme Corp.",
+     '"Borrower" means Acme Corp., a Delaware corporation.'),               # "Corp., a" isn't a break
+    ("Limit 3.50:1.00 here. Next", "3.50", "Limit 3.50:1.00 here."),          # decimals aren't breaks
+    ('"Applicable  Margin" means 175 bps', "Applicable Margin means 175",     # quote marks and spacing
+     '"Applicable  Margin" means 175 bps'),
+])
+def test_sentence_breaks(text, quote, sentence):
+    assert pdata.quote_sentence(text, quote) == sentence
+
+
+def test_quote_not_in_the_agreement_is_shown_as_saved_and_flagged():
+    line = dict(next(q for q in QUEUE if q["agreement_id"] == "AGR-2026-002" and q["field"] == "commitment_amount"),
+                quote="$999,000,000", decision="auto-accept", stopped_at_step="6", failed_check="")
+    fl = flag("AGR-2026-002", "commitment_amount", queue=[line])
+    assert fl["source_quote"] == "$999,000,000"
+    assert fl["failed_check"] == "source_quote_found"
+    assert (fl["review_status"], fl["group"]) == ("flagged", "problem")
+    line["failed_check"] = "awaiting_answer_key"
+    assert flag("AGR-2026-002", "commitment_amount", queue=[line])["failed_check"] == (
+        "awaiting_answer_key; source_quote_found")
+
+
+def test_every_saved_quote_is_found_today():
+    for aid in TEXTS:
+        assert not [fl for fl in pdata.build_flags(aid, QUEUE, {}, TEXTS)
+                    if "source_quote_found" in fl["failed_check"]], aid
+
+
+def test_model_null_is_no_quote():
+    line = {"field": "maturity_date", "quote": "July 9, 2033", "quote_2": "null"}
+    assert pdata.source_quote(line, '"Maturity Date" means July 9, 2033.') == (
+        '"Maturity Date" means July 9, 2033.', True)
 
 
 def test_real_problems_come_first_then_awaiting_answer_key():
