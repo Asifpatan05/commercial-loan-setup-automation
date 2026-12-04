@@ -1,6 +1,6 @@
 # Prompt: loan setup page
 
-Built `app.py` and `page_data.py` with Claude Code, in three prompts run in order on the
+Built `app.py` and `page_data.py` with Claude Code, in prompts run in order on the
 `stage4-setup-page` branch (merged in pull request #9). The acceptance criteria are in
 `docs/loan_setup_page_acceptance_criteria.md`.
 
@@ -96,6 +96,29 @@ isn't found in the text, show it as saved and add source_quote_found to
 failed_check. Add a test that AGR-2026-019 commitment shows
 '"Aggregate Commitments" means $550,000,000.' Run all tests, commit
 and push.
+```
+
+## Prompt 4: key_value in the review flags
+
+Run on the `review-flags-key-value` branch.
+
+```
+In the Review flags tables on the loan setup page, add a key_value
+column right after extracted_value, read from the key_value column of
+out/review_queue.csv and formatted like extracted_value (commitment with
+commas, ratios to 2 decimals, grids as levels from their start
+threshold). Show it only for keyed agreements (has_answer_key true);
+hide it for the others. When key_value differs from extracted_value,
+mark the cell clearly as a mismatch. When a keyed agreement has no key
+value yet, show "awaiting key". Don't load data/hand_checked_loans.csv
+as the key: it describes different loans. In the README, document that
+python review_queue.py --key <matching key> fills the column.
+
+Put the logic in page_data.py and add tests using a small made-up key:
+a match, a mismatch that's marked, a keyed agreement with no key value
+showing "awaiting key", and an unkeyed agreement with no key_value
+column. Add this prompt to prompts/setup_page.md as Prompt 4. Run all
+tests, commit on a new branch, push, and open a pull request.
 ```
 
 ## Result

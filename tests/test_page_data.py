@@ -216,6 +216,82 @@ def test_real_problems_come_first_then_awaiting_answer_key():
     assert all(fl["review_status"] == "flagged" and fl["reviewer"] == "" for fl in flags)
 
 
+# ---------------------------------------------------------------- key_value (made-up key)
+
+def made_up_queue():
+    """A queue built by review_queue.py from two made-up agreements and a made-up key:
+    TEST-K1 keyed and in the key, TEST-K2 keyed but not in the key yet, TEST-U1 not keyed."""
+    agreements = [{"agreement_id": "TEST-K1", "has_answer_key": "true"},
+                  {"agreement_id": "TEST-K2", "has_answer_key": "TRUE"},
+                  {"agreement_id": "TEST-U1", "has_answer_key": "false"}]
+    row = {"borrower_name": "Made Up Co.", "commitment_amount": "250000000", "maturity_date": "2030-01-31",
+           "margin_type": "grid", "flat_margin_bps": "",
+           "pricing_grid": '[{"leverage_threshold": "2.00", "margin_bps": "150"}, '
+                           '{"leverage_threshold": "99.00", "margin_bps": "200"}]',
+           "max_leverage_ratio": "3.5", "min_interest_coverage_ratio": "3.00", "review_reasons": ""}
+    rows = {a["agreement_id"]: dict(row, agreement_id=a["agreement_id"]) for a in agreements}
+    key = {"TEST-K1": dict(row, agreement_id="TEST-K1", commitment_amount="275000000",   # differs
+                           max_leverage_ratio="3.50",                                    # same, other format
+                           pricing_grid='[{"leverage_threshold": 2.00, "margin_bps": 150}, '
+                                        '{"leverage_threshold": 99.00, "margin_bps": 200}]')}
+    return rq.build(agreements, rows, set(), key)
+
+
+def made_up_flags(aid):
+    return {fl["field_name"]: fl for fl in pdata.build_flags(aid, made_up_queue(), {}, {})}
+
+
+def test_key_value_column_sits_after_extracted_value_for_keyed_agreements():
+    flags = list(made_up_flags("TEST-K1").values())
+    assert pdata.flag_columns(flags) == ["agreement_id", "field_name", "extracted_value", "key_value",
+                                         "source_quote", "failed_check", "review_status", "reviewer"]
+
+
+def test_key_value_that_matches_is_formatted_like_extracted_value():
+    flags = made_up_flags("TEST-K1")
+    lev = flags["max_leverage_ratio"]
+    assert (lev["extracted_value"], lev["key_value"], lev["key_mismatch"]) == ("3.50", "3.50", False)
+    margin = flags["margin"]
+    assert margin["key_value"] == margin["extracted_value"] == "grid: from 0.00: 150 bps; from 2.00: 200 bps"
+    assert not margin["key_mismatch"]
+
+
+def test_key_value_that_differs_is_marked_as_a_mismatch():
+    c = made_up_flags("TEST-K1")["commitment_amount"]
+    assert c["extracted_value"] == "250,000,000"
+    assert c["key_value"] == "MISMATCH: 275,000,000"
+    assert c["key_mismatch"] is True
+    assert [f for f, fl in made_up_flags("TEST-K1").items() if fl["key_mismatch"]] == ["commitment_amount"]
+
+
+def test_keyed_agreement_with_no_key_value_shows_awaiting_key():
+    flags = made_up_flags("TEST-K2")
+    assert len(flags) == 6
+    assert {fl["key_value"] for fl in flags.values()} == {"awaiting key"}
+    assert not any(fl["key_mismatch"] for fl in flags.values())
+    assert "key_value" in pdata.flag_columns(list(flags.values()))
+
+
+def test_unkeyed_agreement_has_no_key_value_column():
+    flags = list(made_up_flags("TEST-U1").values())
+    assert not any("key_value" in fl for fl in flags)
+    assert pdata.flag_columns(flags) == pdata.FLAG_COLUMNS
+    assert "key_value" not in pdata.FLAG_COLUMNS
+
+
+def test_key_with_a_blank_covenant_is_none_not_awaiting_key():
+    assert pdata.key_cell("min_interest_coverage_ratio", "", "3.00", key_loaded=True) == ("MISMATCH: none", True)
+    assert pdata.key_cell("min_interest_coverage_ratio", "", "none", key_loaded=True) == ("none", False)
+    assert pdata.key_cell("min_interest_coverage_ratio", "", "3.00", key_loaded=False) == ("awaiting key", False)
+
+
+def test_real_queue_has_no_key_yet():
+    # Today no matching key exists: keyed agreements show "awaiting key", the others no column.
+    assert pdata.flag_columns(pdata.build_flags("AGR-2026-001", QUEUE, {})) == pdata.KEYED_FLAG_COLUMNS
+    assert {fl["key_value"] for fl in pdata.build_flags("AGR-2026-001", QUEUE, {})} == {"awaiting key"}
+    assert pdata.flag_columns(pdata.build_flags("AGR-2026-002", QUEUE, {})) == pdata.FLAG_COLUMNS
+
+
 def test_every_queue_reason_has_a_check_name():
     assert all(q["failed_check"] for q in QUEUE if q["decision"] == "review")
     assert rq.failed_check("borrower: title says 'Harlow Industrial Supply, Inc.'") == "borrower_title_mismatch"

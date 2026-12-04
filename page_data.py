@@ -4,7 +4,7 @@ No Streamlit here, so every rule the page shows can be tested on its own.
 Inputs are files only:
 
     out/loan_rows.csv       extract.py      one row per agreement
-    out/review_queue.csv    review_queue.py one line per agreement x field
+    out/review_queue.csv    review_queue.py one line per agreement x field (key_value from --key)
     out/review_status.csv   this page       reviewer decisions (created if missing)
     data/new_agreements_jul_nov_2026.csv    the agreement text, for each quote's full sentence
 
@@ -44,6 +44,10 @@ QUEUE_FIELDS = ["borrower_name", "commitment_amount", "maturity_date", "margin",
                 "max_leverage_ratio", "min_interest_coverage_ratio"]
 FLAG_COLUMNS = ["agreement_id", "field_name", "extracted_value", "source_quote",
                 "failed_check", "review_status", "reviewer"]
+# Keyed agreements (has_answer_key true) also show the hand-checked key value, right after extracted_value.
+KEYED_FLAG_COLUMNS = FLAG_COLUMNS[:3] + ["key_value"] + FLAG_COLUMNS[3:]
+AWAITING_KEY = "awaiting key"   # a keyed agreement whose key value isn't in the queue yet
+MISMATCH = "MISMATCH: "         # prefix on a key value that differs from the extracted value
 STATUS_COLUMNS = ["agreement_id", "field_name", "review_status", "reviewer",
                   "corrected_value", "reviewed_at"]
 STATUSES = ("flagged", "clear", "confirmed", "corrected")
@@ -287,6 +291,31 @@ def format_extracted(field: str, raw: str) -> str:
         return f"{raw} (error: {e})"
 
 
+def is_keyed(line: dict) -> bool:
+    """The queue's keyed column, which review_queue.py copies from has_answer_key."""
+    return (line.get("keyed") or "").strip().lower() in ("yes", "true")
+
+
+def key_cell(field: str, raw_key: str, extracted: str, key_loaded: bool) -> tuple[str, bool]:
+    """(the key_value cell, whether it differs from the extracted value) for a keyed agreement.
+    The key is formatted like extracted_value and compared in that format, so 3.5 and 3.50 match.
+    key_loaded: the agreement has any key value in the queue. Then a blank ratio is the key saying
+    "no covenant" ('none'); without any key value the whole key is still to come ('awaiting key')."""
+    if not key_loaded:
+        return AWAITING_KEY, False
+    if not (raw_key or "").strip() and field not in ("max_leverage_ratio", "min_interest_coverage_ratio"):
+        return AWAITING_KEY, False
+    shown = format_extracted(field, raw_key)
+    if shown != extracted:
+        return MISMATCH + shown, True
+    return shown, False
+
+
+def flag_columns(flags: list[dict]) -> list[str]:
+    """The columns to show: key_value only when the agreement is keyed."""
+    return KEYED_FLAG_COLUMNS if any("key_value" in fl for fl in flags) else FLAG_COLUMNS
+
+
 # A sentence ends at . ! or ? followed by space and a word that doesn't start in lower case, or at
 # the end of the text. So "Corp., a Delaware corporation" and "2.00:1.00" don't end one, but
 # "Inc. \"Closing Date\" means" and "Section 1.01. \"Borrower\"" do.
@@ -378,22 +407,26 @@ def step_group(line: dict, quote_found: bool = True) -> str:
 
 def build_flags(agreement_id: str, queue: list[dict], status: dict[tuple[str, str], dict],
                 texts: dict[str, str] | None = None) -> list[dict]:
-    """Every queue line for one agreement: the seven flag columns plus the step and reason.
+    """Every queue line for one agreement: the seven flag columns (plus key_value when the agreement
+    is keyed, see key_cell) and the step and reason.
     Real problems (steps 1-3, or a quote not in the agreement) first, then step 4 (awaiting the
     answer key), then the rest. texts: agreement text by id (default: read from data/)."""
     text = (texts if texts is not None else load_agreement_texts()).get(agreement_id, "")
     order = {"problem": 0, "awaiting_answer_key": 1, "other": 2}
+    lines = [q for q in queue if q["agreement_id"] == agreement_id]
+    key_loaded = any((q.get("key_value") or "").strip() for q in lines)
     flags = []
-    for q in (q for q in queue if q["agreement_id"] == agreement_id):
+    for q in lines:
         quote, found = source_quote(q, text)
         checks = q["failed_check"] if found else add_check(q["failed_check"], "source_quote_found")
         default = "flagged" if q["decision"] == "review" or not found else "clear"
         saved = status.get((agreement_id, q["field"]), {})
         review_status = saved.get("review_status") or default
-        flags.append({
+        extracted = format_extracted(q["field"], q["extracted_value"])
+        flag = {
             "agreement_id": agreement_id,
             "field_name": q["field"],
-            "extracted_value": format_extracted(q["field"], q["extracted_value"]),
+            "extracted_value": extracted,
             "source_quote": quote,
             "failed_check": checks,
             "review_status": review_status,
@@ -403,7 +436,11 @@ def build_flags(agreement_id: str, queue: list[dict], status: dict[tuple[str, st
             "group": step_group(q, found),
             "reason": q["reason"] if found else q["reason"] + "; saved quote not found in the agreement",
             "corrected_value": saved.get("corrected_value", "") if review_status == "corrected" else "",
-        })
+        }
+        if is_keyed(q):
+            flag["key_value"], flag["key_mismatch"] = key_cell(q["field"], q.get("key_value", ""),
+                                                               extracted, key_loaded)
+        flags.append(flag)
     flags.sort(key=lambda f: (order[f["group"]], f["step"], QUEUE_FIELDS.index(f["field_name"])))
     return flags
 
