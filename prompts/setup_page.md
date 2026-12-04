@@ -61,8 +61,12 @@ G. Keep the logic testable without Streamlit: put loading, formatting,
    commitment and ratio formats, the 001 grid conversion, 187.5 shown
    unrounded, the seven flag columns with the full quote, a status
    saved and reloaded, and that no file in the repo contains
-   "sk-or-". Run all tests and show me the result.
+   the OpenRouter key prefix. Run all tests and show me the result.
 ```
+
+(As run, the last test line named the key prefix itself. It's written here as
+"the OpenRouter key prefix" because the repo's key guard tests fail on any file
+containing that prefix, this one included.)
 
 ## Prompt 2: list every failed check
 
