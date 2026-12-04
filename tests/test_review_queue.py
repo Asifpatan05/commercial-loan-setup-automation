@@ -80,3 +80,15 @@ def test_steps_1_to_3_are_listed_first(tmp_path):
     rq.main(["--out", str(out)])
     steps = [int(r["stopped_at_step"]) for r in csv.DictReader(out.open())]
     assert all(s <= 3 for s in steps[:46]) and all(s > 3 for s in steps[46:])
+
+
+def test_failed_check_lists_every_check_for_the_cell_without_changing_the_step():
+    queue = rq.build(AGREEMENTS, ROWS, set(), {})
+    c = cell(queue, "AGR-2026-016", "borrower_name")
+    assert c["stopped_at_step"] == 1                                  # still the first step that stops it
+    assert c["reason"].startswith("Row stopped: rule failed")
+    assert c["failed_check"] == "rule_failed; borrower_title_mismatch"
+    assert cell(queue, "AGR-2026-016", "commitment_amount")["failed_check"] == "rule_failed"
+    # One problem only: one check name. Step 4 lines keep their single check.
+    assert cell(queue, "AGR-2026-001", "margin")["failed_check"] == "pricing_grid_levels_complete"
+    assert cell(queue, "AGR-2026-002", "borrower_name")["failed_check"] == "awaiting_answer_key"

@@ -177,7 +177,7 @@ def test_saved_answers_reused_only_from_the_same_model(tmp_path, monkeypatch):
 def test_key_never_appears_in_code_or_files():
     root = Path(__file__).resolve().parent.parent
     for f in list(root.glob("*.py")) + list(root.glob("prompts/*.md")):
-        assert "sk-or-" not in f.read_text(encoding="utf-8"), f
+        assert "sk-" + "or-" not in f.read_text(encoding="utf-8"), f
 
 
 def test_unescaped_quotes_from_the_agreement_are_repaired():
