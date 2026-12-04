@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -47,8 +48,29 @@ QUOTES = {
 }
 # Names a review reason may use for a field.
 REASON_PREFIX = {"borrower_name": ("borrower:",), "margin": ("margin:",)}
-COLUMNS = ["agreement_id", "keyed", "field", "decision", "stopped_at_step", "reason",
+COLUMNS = ["agreement_id", "keyed", "field", "decision", "stopped_at_step", "reason", "failed_check",
            "extracted_value", "key_value", "quote", "quote_2"]
+# Each reason maps to the name of the check that failed, read from the reason's wording.
+# The first pattern that matches wins; a reason that matches none is a bug (see failed_check).
+# A cell's failed_check lists every check that failed for it (see checks_for).
+CHECKS = [
+    (r"Row stopped: agreement contains an amendment", "amendment_present"),
+    (r"Row stopped: rule failed", "rule_failed"),
+    (r"Row stopped: model reply unreadable", "reply_unreadable"),
+    (r"Row stopped: (not run yet|model call failed)", "extraction_ran"),
+    (r"^Pricing grid: always reviewed", "pricing_grid_levels_complete"),
+    (r"SOFR and Base Rate", "sofr_base_rate_split"),
+    (r"^maturity_date: (computed as Closing Date|model said .*, computed|anniversary wording)",
+     "maturity_date_anniversary_computed"),
+    (r"quote(_2)? not found in agreement", "source_quote_found"),
+    (r"^(max_leverage_ratio|min_interest_coverage_ratio): none found", "covenant_not_found"),
+    (r": none found", "value_found"),
+    (r"^borrower: title says", "borrower_title_mismatch"),
+    (r"(not in its quote|doesn't match its quote)", "value_matches_quote"),
+    (r"^Field hasn't earned auto-accept", "awaiting_answer_key"),
+    (r"^(Differs from the answer key|Keyed agreement is missing)", "answer_key_match"),
+    (r"^Passed every check$", ""),
+]
 
 
 def reasons_of(row: dict) -> list[str]:
@@ -71,24 +93,30 @@ def accuracy_field(row: dict, field: str) -> str:
     return "margin_grid" if row.get("margin_type") == "grid" else "margin_flat"
 
 
-def route(row: dict, field: str, keyed: bool, accepted: set[str], key_row: dict | None) -> tuple[int, str]:
+def problems(row: dict, field: str) -> list[tuple[int, str]]:
+    """Every step 1-3 problem with this cell, as (step, reason), in step order."""
     reasons = reasons_of(row)
-
-    # Step 1: the whole row is stopped.
-    stop = next((r for r in reasons if r.startswith(ROW_STOPS)), None)
-    if stop:
-        return 1, f"Row stopped: {stop}"
-
-    # Step 2: pricing grids are always reviewed.
+    found = [(1, f"Row stopped: {r}") for r in reasons if r.startswith(ROW_STOPS)]       # Step 1: row stopped
     if field == "margin" and row.get("margin_type") == "grid":
-        return 2, "Pricing grid: always reviewed"
+        found.append((2, "Pricing grid: always reviewed"))                               # Step 2: grid
+    prefixes = (field + ":",) + REASON_PREFIX.get(field, ())                             # Step 3: named
+    found += [(3, r) for r in reasons
+              if r.startswith(prefixes) or (field == "margin" and "SOFR and Base Rate" in r)]
+    return found
 
-    # Step 3: a review reason names this field.
-    prefixes = (field + ":",) + REASON_PREFIX.get(field, ())
-    named = next((r for r in reasons if r.startswith(prefixes)
-                  or (field == "margin" and "SOFR and Base Rate" in r)), None)
-    if named:
-        return 3, named
+
+def checks_for(row: dict, field: str, reason: str) -> str:
+    """failed_check: every check that failed for the cell, "; "-separated, the stopping one first.
+    Steps 4-5 are only reached when steps 1-3 found nothing, so then the stopping reason is the only one."""
+    names = [failed_check(reason)] + [failed_check(r) for _, r in problems(row, field)]
+    return "; ".join(dict.fromkeys(n for n in names if n))
+
+
+def route(row: dict, field: str, keyed: bool, accepted: set[str], key_row: dict | None) -> tuple[int, str]:
+    # Steps 1-3: the first real problem stops the cell.
+    found = problems(row, field)
+    if found:
+        return found[0]
 
     # Step 4: the field must have earned auto-accept on the official key.
     if accuracy_field(row, field) not in accepted:
@@ -102,6 +130,14 @@ def route(row: dict, field: str, keyed: bool, accepted: set[str], key_row: dict 
             return 5, f"Differs from the answer key ({shown(key_row, field)})"
 
     return 6, "Passed every check"
+
+
+def failed_check(reason: str) -> str:
+    """The check name for a queue reason, e.g. 'pricing_grid_levels_complete'."""
+    for pattern, name in CHECKS:
+        if re.search(pattern, reason):
+            return name
+    raise ValueError(f"no check name for review reason: {reason!r}")
 
 
 def load_accepted(path: Path | None) -> set[str]:
@@ -123,7 +159,7 @@ def build(agreements: list[dict], rows: dict, accepted: set[str], key: dict) -> 
             out.append({
                 "agreement_id": aid, "keyed": "yes" if keyed else "no", "field": field,
                 "decision": "auto-accept" if step == 6 else "review",
-                "stopped_at_step": step, "reason": reason,
+                "stopped_at_step": step, "reason": reason, "failed_check": checks_for(row, field, reason),
                 "extracted_value": shown(row, field),
                 "key_value": shown(key.get(aid), field) if keyed else "",
                 "quote": q[0], "quote_2": q[1] if len(q) > 1 else "",

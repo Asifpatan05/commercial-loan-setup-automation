@@ -9,7 +9,7 @@ Pydantic rules for the five loan fields. Every rule rejects a value that breaks 
 ```bash
 pip install -r requirements.txt
 python load_loans.py data/hand_checked_loans.csv   # 20 loaded, 0 rejected
-pytest                                             # 108 tests
+pytest                                             # 154 tests
 ```
 
 ### The rules
@@ -104,6 +104,43 @@ python review_queue.py --accuracy reports/accuracy_<label>.csv --key data/<answe
 ```
 
 Writes `out/review_queue.csv`: one line per agreement and field (40 x 6 = 240), with the decision,
-the step that stopped it, the reason, the extracted and key values, and the agreement quotes a
+the first step that stopped it and its reason, every check that failed for the cell (`failed_check`,
+`; `-separated, the stopping one first, e.g. `rule_failed; borrower_title_mismatch`), the extracted and key values, and the agreement quotes a
 reviewer needs. Steps 1–3 (real problems) are listed first. The rule is in `docs/stage3_notes.md`;
 the prompt is in `prompts/review_queue.md`.
+
+## Loan setup page
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Run it from the repo root. The page reads only the pipeline's files, with no values typed into its code,
+and never reads the OpenRouter key:
+
+- `out/loan_rows.csv` (from `extract.py`): the setup row
+- `out/review_queue.csv` (from `review_queue.py`): the review flags; rerun `python review_queue.py` after a new extraction
+- `out/review_status.csv`: reviewer decisions, created on first start; survives a restart
+- `data/new_agreements_jul_nov_2026.csv`: the agreement text, to show each saved quote's full sentence
+
+What it shows for the agreement picked (all 40, as `AGR-2026-001 - <borrower>`):
+
+- **Setup row**, in intake-screen order: Borrower (legal name), Commitment Amount (USD) as `750,000,000`,
+  Maturity Date as `YYYY-MM-DD`, Margin Type, Margin, Max Leverage Ratio and Min Interest Coverage Ratio
+  to two decimals (`none` when the agreement has no covenant; `missing` when extraction failed).
+  A flat margin is whole basis points; a half point such as 187.5 is shown exactly and flagged, never rounded.
+- **Pricing grid**: one row per level, `leverage_threshold | margin_bps`, where the threshold is the leverage
+  at which that rate *starts*. `loan_rows.csv` stores each tier's end and a 99.00 catch-all, so the page shifts
+  them: AGR-2026-001 shows 0.00/100, 1.00/125, 2.00/150, 3.00/175. A grid with no levels, or no catch-all,
+  is shown as an error.
+- **Review flags**: every queue line, with agreement_id, field_name, extracted_value, source_quote,
+  failed_check, review_status and reviewer. source_quote is the full sentence of the agreement that holds the
+  saved quote (sentence break to sentence break, never shortened); the CSVs keep the saved quote as it was.
+  A saved quote that isn't in the agreement is shown as saved and adds `source_quote_found` to failed_check.
+  Real problems (queue steps 1-3, or a quote not found) come first; step 4 lines are labelled as awaiting
+  the answer key.
+- **Review a flag**: mark a field `confirmed`, or `corrected` with the new value; the reviewer's name is required.
+  Saved to `out/review_status.csv` (`flagged` / `clear` / `confirmed` / `corrected`; reviewer blank while flagged).
+
+The logic is in `page_data.py` (no Streamlit) and tested in `tests/test_page_data.py`; `app.py` is layout only.
