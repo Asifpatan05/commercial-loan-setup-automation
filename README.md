@@ -107,7 +107,7 @@ Writes `out/review_queue.csv`: one line per agreement and field (40 x 6 = 240), 
 the first step that stopped it and its reason, every check that failed for the cell (`failed_check`,
 `; `-separated, the stopping one first, e.g. `rule_failed; borrower_title_mismatch`), the extracted and key values, and the agreement quotes a
 reviewer needs. Steps 1–3 (real problems) are listed first. The rule is in `docs/stage3_notes.md`;
-the prompt is in `prompts/review_queue.md`.
+the prompt is in `prompts/review_queue.md`. The setup page prompts are in `prompts/setup_page.md`.
 
 ## Loan setup page
 
